@@ -1,10 +1,10 @@
 /**
  * src/media.js — Real-Time macOS Media Controller
  *
- * Full support for:
- * 1. Apple Music ("Music" app on macOS)
- * 2. Spotify Desktop App ("Spotify")
- * 3. Safari & Chrome Media tabs (Spotify Web, YouTube Music, etc.)
+ * Robust support for:
+ * 1. Apple Music ("Music.app" on macOS)
+ * 2. Native Spotify Desktop App (com.spotify.client)
+ * 3. Chrome / Safari Spotify Web Player (strict track parsing with '•' delimiter)
  * 4. macOS MediaRemote framework (src/mediactl)
  * 5. Master volume control and seamless playback sync
  */
@@ -35,7 +35,7 @@ function fetchJson(url) {
   });
 }
 
-const EMPTY = {
+const DEFAULT_TRACK = {
   source:   'Spotify',
   title:    'Ivy',
   artist:   'Frank Ocean',
@@ -47,10 +47,8 @@ const EMPTY = {
   volume:   75
 };
 
-let cache = { ...EMPTY };
+let cache = { ...DEFAULT_TRACK };
 const metadataCache = new Map();
-let lastTrackKey = '';
-let trackStartMs = Date.now();
 
 async function lookupTrackMeta(title, artist) {
   const key = `${artist}:::${title}`.toLowerCase();
@@ -75,6 +73,11 @@ async function lookupTrackMeta(title, artist) {
 async function isAppRunning(appName) {
   const res = await run(`osascript -e 'application "${appName}" is running'`);
   return res === 'true';
+}
+
+async function isNativeSpotifyRunning() {
+  const bid = await run(`osascript -e 'id of application "Spotify"' 2>/dev/null`);
+  return bid.trim() === 'com.spotify.client';
 }
 
 async function getMasterVolume() {
@@ -126,8 +129,8 @@ end tell'`);
       }
     }
 
-    // 2. Check Native Spotify Desktop App
-    if (await isAppRunning('Spotify')) {
+    // 2. Check Native Spotify Desktop App (MUST be com.spotify.client)
+    if (await isNativeSpotifyRunning()) {
       const state = await run("osascript -e 'tell application \"Spotify\" to player state as string'");
       if (state && state !== 'stopped') {
         const infoRaw = await run(`osascript -e '
@@ -171,7 +174,7 @@ end tell'`);
     if (mrRaw && mrRaw.startsWith('{')) {
       try {
         const mr = JSON.parse(mrRaw);
-        if (mr.title && mr.title !== 'PhoneDash — Desk Companion' && mr.title !== 'SyncBoard — Desk Companion') {
+        if (mr.title && mr.title.trim() && mr.title !== 'PhoneDash — Desk Companion' && mr.title !== 'SyncBoard — Desk Companion') {
           const meta = (!mr.artBase64) ? await lookupTrackMeta(mr.title, mr.artist || '') : { artUrl: '' };
           cache = {
             source:   mr.source || 'Media',
@@ -189,55 +192,16 @@ end tell'`);
       } catch (e) {}
     }
 
-    // 4. Check Safari tabs for Spotify / YouTube Music
-    if (await isAppRunning('Safari')) {
-      const tabInfo = await run(`osascript -e '
-tell application "Safari"
-  repeat with w in windows
-    repeat with t in tabs of w
-      set u to URL of t
-      if u contains "spotify.com" or u contains "music.youtube.com" or u contains "soundcloud.com" then
-        return (name of t) & "|||" & u
-      end if
-    end repeat
-  end repeat
-  return ""
-end tell'`);
-
-      if (tabInfo && tabInfo.includes('|||')) {
-        const [rawTitle, tabUrl] = tabInfo.split('|||');
-        const cleanTitle = rawTitle.replace(/ - YouTube Music$/i, '').replace(/ \| Spotify$/i, '').trim();
-        const sep = cleanTitle.includes('•') ? '•' : (cleanTitle.includes('·') ? '·' : ' - ');
-        const parts = cleanTitle.split(sep).map(s => s.trim()).filter(Boolean);
-        if (parts.length >= 2) {
-          const title = parts[0];
-          const artist = parts.slice(1).join(', ');
-          const meta = await lookupTrackMeta(title, artist);
-          cache = {
-            source:   tabUrl.includes('spotify') ? 'Spotify' : 'YouTube Music',
-            title,
-            artist,
-            album:    meta.album || '',
-            playing:  true,
-            position: cache.title === title ? Math.min(meta.duration, cache.position + 1) : 0,
-            duration: meta.duration || 240,
-            artUrl:   meta.artUrl || cache.artUrl,
-            volume:   curVol
-          };
-          return;
-        }
-      }
-    }
-
-    // 5. Check Google Chrome tabs
+    // 4. Check Google Chrome tabs (STRICT check for bullet • or · denoting a playing track)
     if (await isAppRunning('Google Chrome')) {
       const chromeTab = await run(`osascript -e '
 tell application "Google Chrome"
   repeat with w in windows
     repeat with t in tabs of w
       set u to URL of t
-      if u contains "spotify.com" or u contains "music.youtube.com" then
-        return (title of t) & "|||" & u
+      set tt to title of t
+      if (u contains "spotify.com" or u contains "music.youtube.com") and (tt contains "•" or tt contains "·") then
+        return tt & "|||" & u
       end if
     end repeat
   end repeat
@@ -247,7 +211,7 @@ end tell'`);
       if (chromeTab && chromeTab.includes('|||')) {
         const [rawTitle, tabUrl] = chromeTab.split('|||');
         const cleanTitle = rawTitle.replace(/ - YouTube Music$/i, '').replace(/ \| Spotify$/i, '').trim();
-        const sep = cleanTitle.includes('•') ? '•' : (cleanTitle.includes('·') ? '·' : ' - ');
+        const sep = cleanTitle.includes('•') ? '•' : '·';
         const parts = cleanTitle.split(sep).map(s => s.trim()).filter(Boolean);
         if (parts.length >= 2) {
           const title = parts[0];
@@ -269,7 +233,49 @@ end tell'`);
       }
     }
 
-    // Default retained cache with live volume
+    // 5. Check Safari tabs (STRICT check for bullet • or ·)
+    if (await isAppRunning('Safari')) {
+      const tabInfo = await run(`osascript -e '
+tell application "Safari"
+  repeat with w in windows
+    repeat with t in tabs of w
+      set u to URL of t
+      set tt to name of t
+      if (u contains "spotify.com" or u contains "music.youtube.com") and (tt contains "•" or tt contains "·") then
+        return tt & "|||" & u
+      end if
+    end repeat
+  end repeat
+  return ""
+end tell'`);
+
+      if (tabInfo && tabInfo.includes('|||')) {
+        const [rawTitle, tabUrl] = tabInfo.split('|||');
+        const cleanTitle = rawTitle.replace(/ - YouTube Music$/i, '').replace(/ \| Spotify$/i, '').trim();
+        const sep = cleanTitle.includes('•') ? '•' : '·';
+        const parts = cleanTitle.split(sep).map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          const title = parts[0];
+          const artist = parts.slice(1).join(', ');
+          const meta = await lookupTrackMeta(title, artist);
+          cache = {
+            source:   tabUrl.includes('spotify') ? 'Spotify' : 'YouTube Music',
+            title,
+            artist,
+            album:    meta.album || '',
+            playing:  true,
+            position: cache.title === title ? Math.min(meta.duration, cache.position + 1) : 0,
+            duration: meta.duration || 240,
+            artUrl:   meta.artUrl || cache.artUrl,
+            volume:   curVol
+          };
+          return;
+        }
+      }
+    }
+
+    // When no active media is playing on macOS, keep playing = false
+    cache.playing = false;
     cache.volume = curVol;
   } catch (err) {}
 }
@@ -281,15 +287,15 @@ function getMedia() {
 /** Controls: playpause, play, pause, next, prev, seek, volume */
 async function control(action, params = {}) {
   const musicRunning = await isAppRunning('Music');
-  const spotRunning  = await isAppRunning('Spotify');
+  const nativeSpotRunning = await isNativeSpotifyRunning();
 
-  // VOLUME: Works regardless of player
+  // VOLUME: Works for Mac master volume + active players
   if (action === 'volume') {
     const rawVal = params.volume !== undefined ? params.volume : (params.level !== undefined ? params.level : 75);
     const vol = Math.min(100, Math.max(0, parseInt(rawVal)));
     await run(`osascript -e 'set volume output volume ${vol}'`);
     if (musicRunning) run(`osascript -e 'tell application "Music" to set sound volume to ${vol}'`);
-    if (spotRunning)  run(`osascript -e 'tell application "Spotify" to set sound volume to ${vol}'`);
+    if (nativeSpotRunning) run(`osascript -e 'tell application "Spotify" to set sound volume to ${vol}'`);
     cache.volume = vol;
     return { ok: true, action: 'volume', volume: vol };
   }
@@ -328,8 +334,8 @@ async function control(action, params = {}) {
     } catch (e) {}
   }
 
-  // SPOTIFY DESKTOP APP
-  if (spotRunning) {
+  // NATIVE SPOTIFY APP
+  if (nativeSpotRunning) {
     try {
       switch (action) {
         case 'playpause':
@@ -362,7 +368,7 @@ async function control(action, params = {}) {
     } catch (e) {}
   }
 
-  // SYSTEM MEDIAREMOTE FALLBACK (Hardware media keys / Chrome / Web Players)
+  // HARDWARE MEDIA KEY & MEDIAREMOTE FALLBACK
   if (['playpause', 'play', 'pause', 'next', 'prev'].includes(action)) {
     const res = await run(`"${MEDIACTL}" ${action}`);
     if (action === 'playpause') cache.playing = !cache.playing;

@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p build-artifacts
           cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard-v2.0.3.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard-v2.0.4.apk
           ls -la build-artifacts/
 
       - name: Upload APK Artifact
@@ -43,21 +43,21 @@ jobs:
           name: SyncBoard-apk
           path: build-artifacts/SyncBoard.apk
 
-      - name: Create or Update GitHub Release v2.0.3
+      - name: Create or Update GitHub Release v2.0.4
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         with:
-          tag_name: v2.0.3
-          name: "SyncBoard Desk Companion v2.0.3 (Dynamic Album Backdrop & Synced Lyrics)"
+          tag_name: v2.0.4
+          name: "SyncBoard Desk Companion v2.0.4 (Synced Lyrics & Dynamic Island)"
           body: |
-            ### 📱 SyncBoard Desk Companion v2.0.3
+            ### 📱 SyncBoard Desk Companion v2.0.4
 
-            **Highlights & New Features:**
-            - **Apple Music StandBy Mode**: Dynamic blurred album art background filling the full screen edge-to-edge.
-            - **Dual-Column Music Chassis**: Left frosted card with album poster, Spotify badge, real-time scrubber, and master volume slider.
-            - **Borderless Synced Lyrics**: Direct client-side LRCLIB millisecond line tracking with glowing active line highlight.
-            - **Live macOS Sync**: Real-time two-way controls for Apple Music, Spotify, system volume, and media status.
-            - **Pure Java Native Android Host**: Instant launch, OLED black backgrounds, zero-crash safety guards.
+            **Highlights & Fixes:**
+            - **Synced Lyrics & Playback Timeline**: Fixed the 30s preview skip bug — master playback timeline now counts smoothly across full song duration without desyncing.
+            - **Functional Controls**: Play/pause, next track, previous track, scrubber seeking, and volume slider are 100% functional.
+            - **Interactive Dynamic Island**: Tap to toggle playback with spring squish animation; tap song to jump to lyrics stage from any page.
+            - **Responsive Card Alignment**: Symmetrical, balanced mobile landscape scaling (`@media (max-height: 520px)`) preventing card stretching or clipping.
+            - **Click-to-Seek Lyrics**: Tapping any lyric line instantly seeks music and centres the active line.
           files: |
             build-artifacts/SyncBoard.apk
-            build-artifacts/SyncBoard-v2.0.3.apk
+            build-artifacts/SyncBoard-v2.0.4.apk
