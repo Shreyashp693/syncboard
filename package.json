@@ -1,0 +1,19 @@
+{
+  "name": "syncboard",
+  "version": "1.0.0",
+  "description": "SyncBoard — Desk Companion & Spotify Lyrics Dashboard",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
+  }
+}

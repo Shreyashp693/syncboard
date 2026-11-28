@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": "syncboard",
+  "builds": [
+    { "src": "api/*.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/lyrics", "dest": "/api/lyrics.js" },
+    { "src": "/api/weather", "dest": "/api/weather.js" },
+    { "src": "/api/qr", "dest": "/api/qr.js" },
+    { "src": "/(.*)", "dest": "/public/$1" }
+  ]
+}
