@@ -615,159 +615,162 @@
     /* ═══════════════════════════════════════════════════════════
        PAGE 2: APPLE MUSIC & SYNCED LYRICS (TWO BALANCED CHASSIS)
     ═══════════════════════════════════════════════════════════ */
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 2: APPLE MUSIC & SYNCED LYRICS (SS MATCHING DYNAMIC BACKDROP)
+    ═══════════════════════════════════════════════════════════ */
+    .song-dynamic-backdrop {
+      position: absolute;
+      inset: -30px;
+      background-size: cover;
+      background-position: center;
+      background-image: url('https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/cd/d3/d0/cdd3d00e-ec53-2e9f-81e2-774c07f5bea9/1827849271625.jpg/600x600bb.jpg');
+      filter: blur(55px) brightness(0.28) saturate(1.8);
+      transform: scale(1.12);
+      transition: background-image 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .song-backdrop-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 35% 50%, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
     .lyrics-container {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1080px;
       height: 100%;
-      max-height: 420px;
+      max-height: 440px;
       display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 28px;
-      align-items: stretch;
+      grid-template-columns: 420px 1fr;
+      gap: 36px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
     }
     .lyrics-left-card {
-      background: var(--card-black);
-      border: 1px solid var(--card-border);
-      backdrop-filter: var(--blur);
+      background: rgba(18, 20, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
       border-radius: 28px;
-      padding: 22px 26px;
+      padding: 24px 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
       color: var(--text-light);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.24);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
     }
     .lyrics-top-row {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
     }
     .lyrics-art-big {
-      width: 84px;
-      height: 84px;
-      border-radius: 14px;
+      width: 96px;
+      height: 96px;
+      border-radius: 16px;
       overflow: hidden;
       flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
       position: relative;
     }
     .lyrics-art-big img { width: 100%; height: 100%; object-fit: cover; }
+    .lyrics-badge-icon {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1DB954;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
     .lyrics-track-info { flex: 1; min-width: 0; text-align: left; }
     .lyrics-provider-label {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      color: var(--spotify-green);
-      margin-bottom: 2px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 3px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
     .lyrics-track-title {
-      font-size: 21px;
+      font-size: 24px;
       font-weight: 700;
       color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
     }
     .lyrics-track-artist {
-      font-size: 13.5px;
-      color: var(--text-light-muted);
-      margin-top: 2px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-top: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Right: Apple Music Synced Lyrics Chassis */
-    .lyrics-right-card {
-      background: var(--card-black);
-      border: 1px solid var(--card-border);
-      backdrop-filter: var(--blur);
-      border-radius: 28px;
-      padding: 22px 28px;
+    /* Right: Apple Music Synced Lyrics Stage (Borderless, direct on blurred backdrop) */
+    .lyrics-stage-right {
+      height: 100%;
+      max-height: 440px;
       display: flex;
       flex-direction: column;
-      height: 100%;
-      color: var(--text-light);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.24);
       position: relative;
       overflow: hidden;
-    }
-    .lyrics-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .lyrics-header-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-    }
-    .lyrics-live-dot {
-      color: var(--accent-teal);
-      animation: pulseDot 1.5s ease-in-out infinite;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-    .lyrics-source-tag {
-      font-size: 10.5px;
-      color: #64748b;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 3px 8px;
-      border-radius: 12px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
     }
     .lyrics-scroll-box {
       flex: 1;
       overflow-y: auto;
       scroll-behavior: smooth;
+      scrollbar-width: none;
+      padding: 60px 10px 80px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding: 30px 10px 30px 0;
-      mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+      gap: 16px;
     }
-    .lyrics-scroll-box::-webkit-scrollbar { width: 0px; }
+    .lyrics-scroll-box::-webkit-scrollbar { display: none; }
     .lyric-line {
-      font-size: 19px;
+      font-size: 1.45rem;
       font-weight: 600;
-      line-height: 1.45;
-      color: rgba(255, 255, 255, 0.35);
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.38);
+      filter: blur(0.65px);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
       cursor: pointer;
-      transition: all 0.28s var(--ease-spring);
-      padding: 8px 12px;
-      border-radius: 10px;
-      filter: blur(0.3px);
+      text-align: left;
+      user-select: none;
       transform-origin: left center;
+      transform: scale(0.97);
     }
     .lyric-line:hover {
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.05);
-      filter: blur(0);
+      color: rgba(255, 255, 255, 0.75);
+      filter: blur(0px);
     }
     .lyric-line.active {
       color: #ffffff;
-      font-size: 23px;
-      font-weight: 800;
-      background: rgba(45, 212, 191, 0.12);
-      border-left: 3px solid var(--accent-teal);
-      padding-left: 14px;
-      filter: blur(0);
-      text-shadow: 0 0 18px rgba(45, 212, 191, 0.4);
-      transform: scale(1.02);
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.35;
+      filter: blur(0px);
+      text-shadow: 0 4px 22px rgba(255, 255, 255, 0.42);
+      transform: scale(1.03);
+    }
     }
 
     /* ═══════════════════════════════════════════════════════════
@@ -1510,55 +1513,56 @@
       </div>
     </div>
 
-    <!-- ════════════ PAGE 2: ONLY MUSIC + SYNCED LYRICS PAGE ════════════ -->
-    <div class="dash-page">
+    <!-- ════════════ PAGE 2: ONLY MUSIC + SYNCED LYRICS PAGE (APPLE MUSIC DYNAMIC STANDBY) ════════════ -->
+    <div class="dash-page" style="position:relative; overflow:hidden;">
+      <!-- Dynamic Blurred Album Art Backdrop -->
+      <div class="song-dynamic-backdrop" id="song-backdrop"></div>
+      <div class="song-backdrop-overlay"></div>
+
       <div class="lyrics-container">
         
-        <!-- Left: Frosted Player Card with Border Beam & Thinking Orb -->
-        <div class="lyrics-left-card border-beam-card">
-          <div class="thinking-orb-wrap">
-            <div class="thinking-orb orb-teal"></div>
-            <div class="thinking-orb orb-purple"></div>
-          </div>
-
+        <!-- Left: Frosted Player Card -->
+        <div class="lyrics-left-card">
           <div class="lyrics-top-row">
             <div class="lyrics-art-big">
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/25/65/3c256521-476e-af50-e9a1-6aacbe34b441/93624942191.jpg/600x600bb.jpg" id="lyrics-art-img" alt="Album Cover">
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/cd/d3/d0/cdd3d00e-ec53-2e9f-81e2-774c07f5bea9/1827849271625.jpg/600x600bb.jpg" id="lyrics-art-img" alt="Album Cover">
+              <div class="lyrics-badge-icon" id="lyrics-badge-icon">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+              </div>
             </div>
             <div class="lyrics-track-info">
               <div class="lyrics-provider-label">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
                 <span id="lyrics-provider-name">Spotify</span>
-                <div class="equalizer-bars eq-paused" id="lyrics-eq">
+                <div class="equalizer-bars eq-paused" id="lyrics-eq" style="display:inline-flex;">
                   <div class="eq-bar"></div>
                   <div class="eq-bar"></div>
                   <div class="eq-bar"></div>
                 </div>
               </div>
-              <div class="lyrics-track-title" id="lyrics-song-title">Break from Toronto</div>
-              <div class="lyrics-track-artist" id="lyrics-song-artist">PARTYNEXTDOOR — PARTYNEXTDOOR</div>
+              <div class="lyrics-track-title" id="lyrics-song-title">Ivy</div>
+              <div class="lyrics-track-artist" id="lyrics-song-artist">Frank Ocean — Blonde</div>
             </div>
           </div>
 
           <!-- Scrubber -->
           <div class="scrubber-wrap">
             <div class="scrubber-track" onclick="seekAudio(event)">
-              <div class="scrubber-fill" id="lyrics-scrubber-fill" style="width:0%;">
+              <div class="scrubber-fill" id="lyrics-scrubber-fill" style="width:14%;">
                 <div class="scrubber-thumb"></div>
               </div>
             </div>
             <div class="scrubber-timestamps">
-              <span id="lyrics-time-elapsed">0:00</span>
-              <span id="lyrics-time-remaining">-1:39</span>
+              <span id="lyrics-time-elapsed">0:34</span>
+              <span id="lyrics-time-remaining">-3:35</span>
             </div>
           </div>
 
           <!-- Playback Controls -->
-          <div class="media-buttons" style="gap:28px;">
+          <div class="media-buttons" style="gap:30px;">
             <button class="ctrl-btn" onclick="skipPrev()" title="Previous (⏮)">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
             </button>
-            <button class="ctrl-btn play-btn-main" onclick="togglePlayPause()" title="Play / Pause" style="width:52px;height:52px;">
+            <button class="ctrl-btn play-btn-main" onclick="togglePlayPause()" title="Play / Pause" style="width:54px;height:54px;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" id="lyrics-play-icon"><path d="M8 5v14l11-7z"/></svg>
             </button>
             <button class="ctrl-btn" onclick="skipNext()" title="Next (⏭)">
@@ -1574,20 +1578,8 @@
           </div>
         </div>
 
-        <!-- Right: Apple Music Synced Lyrics Card -->
-        <div class="lyrics-right-card border-beam-card">
-          <div class="thinking-orb-wrap">
-            <div class="thinking-orb orb-teal" style="animation-delay: -3.5s;"></div>
-          </div>
-
-          <div class="lyrics-header-row">
-            <div class="lyrics-header-pill">
-              <span class="lyrics-live-dot">●</span>
-              <span>LIVE SYNCED LYRICS</span>
-            </div>
-            <div class="lyrics-source-tag" id="lyrics-source-badge">LRCLIB API</div>
-          </div>
-
+        <!-- Right: Apple Music Synced Lyrics Stage (Borderless, floating over dynamic backdrop) -->
+        <div class="lyrics-stage-right">
           <div class="lyrics-scroll-box" id="lyrics-scroll-box">
             <div class="lyric-line" style="text-align:left; padding:40px 0;">Loading synced lyrics from LRCLIB...</div>
           </div>
@@ -2009,21 +2001,57 @@
     // Media & Player State
     let isPlaying = false;
     let currentTrackIndex = 0;
-    let currentTrackName = 'Break from Toronto';
-    let currentArtistName = 'PARTYNEXTDOOR';
-    let currentAlbumName = 'PARTYNEXTDOOR';
+    let currentTrackName = 'Ivy';
+    let currentArtistName = 'Frank Ocean';
+    let currentAlbumName = 'Blonde';
     let currentMediaSource = 'Spotify';
-    let trackDuration = 99;
-    let trackPosition = 0;
+    let trackDuration = 249;
+    let trackPosition = 34;
     let currentVolume = 75;
 
     // Built-in Track Library with LRCLIB & iTunes Fallbacks
     const TRACK_LIBRARY = [
       {
+        title: "Ivy",
+        artist: "Frank Ocean",
+        album: "Blonde",
+        duration: 249,
+        artUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/cd/d3/d0/cdd3d00e-ec53-2e9f-81e2-774c07f5bea9/1827849271625.jpg/600x600bb.jpg",
+        previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/73/82/54/73825410-083f-37ce-da22-6e4494ad58a5/mzaf_14364802915547953565.plus.aac.p.m4a",
+        fallbackLrc: `[00:00.84] I thought that I was dreamin' when you said you love me
+[00:07.57] The start of nothin'
+[00:09.47] I had no chance to prepare, I couldn't see you comin'
+[00:15.78] The start of nothin'
+[00:16.94] Ooh, I could hate you now
+[00:21.13] It's quite alright to hate me now
+[00:25.58] When we both know that deep down
+[00:27.56] The feeling still deep down is good
+[00:33.72] If I could see through walls
+[00:35.68] I could see you're faking
+[00:37.92] If you could see my thoughts
+[00:39.66] You would see our faces
+[00:41.40] Safe in my rental like an armored truck back then
+[00:46.27] We didn't give a fuck back then
+[00:48.83] I ain't a kid no more
+[00:51.35] We'll never be those kids again
+[00:54.68] We'd drive to Syd's, had the X6 back then
+[01:00.00] Back then
+[01:03.22] No matter what I did
+[01:05.15] My waves wouldn't dip back then
+[01:08.02] Everything sucked back then
+[01:10.51] We were both dumb
+[01:12.75] I dreamed of you for a week
+[01:18.06] I was so cheated, so hurt
+[01:23.75] All of them came back
+[01:28.18] Every day of the month
+[01:33.00] In the hall of your hotel`
+      },
+      {
         title: "Break from Toronto",
         artist: "PARTYNEXTDOOR",
         album: "PARTYNEXTDOOR",
         duration: 99,
+        artUrl: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/25/65/3c256521-476e-af50-e9a1-6aacbe34b441/93624942191.jpg/600x600bb.jpg",
         fallbackLrc: `[00:03.92] P-P-P-P-P-PARTY
 [00:05.72] That smile on your face
 [00:08.67] Makes it easy to trust you
@@ -2042,12 +2070,6 @@
 [00:45.02] P-P-P-P-PARTY
 [00:48.12] I know you want a break from Toronto
 [00:52.34] You need something different in your life`
-      },
-      {
-        title: "Ivy",
-        artist: "Frank Ocean",
-        album: "Blonde",
-        duration: 249
       },
       {
         title: "Starboy",
@@ -2380,7 +2402,7 @@
       currentArtistName = trackObj.artist;
       currentAlbumName = trackObj.album || trackObj.title;
       trackDuration = trackObj.duration || 99;
-      trackPosition = 0;
+      trackPosition = trackObj.position !== undefined ? trackObj.position : 34;
 
       // Update text in Island, StandBy, Lyrics
       document.getElementById('island-song').textContent = currentTrackName;
@@ -2390,19 +2412,34 @@
       document.getElementById('lyrics-song-title').textContent = currentTrackName;
       document.getElementById('lyrics-song-artist').textContent = `${currentArtistName} — ${currentAlbumName}`;
 
-      updateTimeDisplay(0, trackDuration);
+      updateTimeDisplay(trackPosition, trackDuration);
+      const initPct = trackDuration ? (trackPosition / trackDuration) * 100 : 0;
       ['scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.style.width = '0%';
+        if (el) el.style.width = initPct + '%';
       });
 
       // 1. Fetch iTunes HD Artwork & 30s Audio Preview
+      if (trackObj.artUrl) {
+        document.getElementById('music-cover-img').src = trackObj.artUrl;
+        document.getElementById('island-cover-img').src = trackObj.artUrl;
+        document.getElementById('lyrics-art-img').src = trackObj.artUrl;
+        const bg = document.getElementById('song-backdrop');
+        if (bg) bg.style.backgroundImage = `url("${trackObj.artUrl}")`;
+      }
+      if (trackObj.previewUrl) {
+        localAudio.src = trackObj.previewUrl;
+        localAudio.volume = currentVolume / 100;
+      }
+
       fetchItunesMetadata(currentArtistName, currentTrackName).then(meta => {
         if (meta) {
           if (meta.artwork) {
             document.getElementById('music-cover-img').src = meta.artwork;
             document.getElementById('island-cover-img').src = meta.artwork;
             document.getElementById('lyrics-art-img').src = meta.artwork;
+            const bg = document.getElementById('song-backdrop');
+            if (bg) bg.style.backgroundImage = `url("${meta.artwork}")`;
           }
           if (meta.previewUrl) {
             localAudio.src = meta.previewUrl;
@@ -2410,7 +2447,7 @@
           }
           if (meta.duration) {
             trackDuration = meta.duration;
-            updateTimeDisplay(0, trackDuration);
+            updateTimeDisplay(trackPosition, trackDuration);
           }
         }
       });
@@ -2473,21 +2510,35 @@
     async function skipNext() {
       hapticFeedback(22);
       showToast('⏭ Next track');
+      let handledByAgent = false;
       try {
-        await fetch(agentUrl('/api/media/next'), { method: 'POST' });
+        const res = await fetch(agentUrl('/api/media/next'), { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) handledByAgent = true;
+        }
       } catch (e) {}
-      currentTrackIndex = (currentTrackIndex + 1) % TRACK_LIBRARY.length;
-      loadTrack(TRACK_LIBRARY[currentTrackIndex], isPlaying);
+      if (!handledByAgent) {
+        currentTrackIndex = (currentTrackIndex + 1) % TRACK_LIBRARY.length;
+        loadTrack(TRACK_LIBRARY[currentTrackIndex], isPlaying);
+      }
     }
 
     async function skipPrev() {
       hapticFeedback(22);
       showToast('⏮ Previous track');
+      let handledByAgent = false;
       try {
-        await fetch(agentUrl('/api/media/prev'), { method: 'POST' });
+        const res = await fetch(agentUrl('/api/media/prev'), { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) handledByAgent = true;
+        }
       } catch (e) {}
-      currentTrackIndex = (currentTrackIndex - 1 + TRACK_LIBRARY.length) % TRACK_LIBRARY.length;
-      loadTrack(TRACK_LIBRARY[currentTrackIndex], isPlaying);
+      if (!handledByAgent) {
+        currentTrackIndex = (currentTrackIndex - 1 + TRACK_LIBRARY.length) % TRACK_LIBRARY.length;
+        loadTrack(TRACK_LIBRARY[currentTrackIndex], isPlaying);
+      }
     }
 
     function seekAudio(event) {
@@ -2532,10 +2583,16 @@
       if (slider) slider.value = level;
       if (localAudio) localAudio.volume = level / 100;
 
+      fetch(agentUrl('/api/volume'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level: level, volume: level })
+      }).catch(() => {});
+
       fetch(agentUrl('/api/media/volume'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ volume: level })
+        body: JSON.stringify({ level: level, volume: level })
       }).catch(() => {});
     }
 
@@ -2997,6 +3054,12 @@
                 document.getElementById('music-cover-img').src = m.artUrl;
                 document.getElementById('island-cover-img').src = m.artUrl;
                 document.getElementById('lyrics-art-img').src = m.artUrl;
+                const bg = document.getElementById('song-backdrop');
+                if (bg) bg.style.backgroundImage = `url("${m.artUrl}")`;
+              }
+              if (m.volume !== undefined) {
+                const s = document.getElementById('lyrics-vol-slider');
+                if (s) s.value = m.volume;
               }
 
               trackDuration = m.duration || trackDuration;
