@@ -11,20 +11,21 @@
   <title>SyncBoard — Desk Companion</title>
   <style>
     /* ═══════════════════════════════════════════════════════════
-       WHITE / CREME / BLACK LUXURY THEME TOKENS
+       LUXURY TOKENS & MOTION SYSTEM (EMIL KOWALSKI GUIDANCE)
     ═══════════════════════════════════════════════════════════ */
     :root {
       --bg-creme: #f5f2ea;
       --bg-creme-warm: #eee8dc;
-      --card-black: #111317;
+      --card-black: rgba(17, 19, 23, 0.94);
+      --card-black-solid: #111317;
       --card-black-surface: #181a20;
       --card-border: rgba(255, 255, 255, 0.12);
       --card-border-subtle: rgba(255, 255, 255, 0.07);
       
       --text-dark: #121316;
-      --text-dark-muted: #6a6e7a;
-      --text-light: #f3f5f9;
-      --text-light-muted: #9aa0b0;
+      --text-dark-muted: #64748b;
+      --text-light: #f8fafc;
+      --text-light-muted: #94a3b8;
       
       --accent-teal: #2dd4bf;
       --spotify-green: #1db954;
@@ -33,7 +34,9 @@
       --accent-coral: #f87171;
       --accent-amber: #fbbf24;
       
-      --blur: blur(24px);
+      --blur: blur(28px);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
       --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
 
@@ -57,22 +60,104 @@
       position: relative;
     }
 
-    /* Ambient Warm Diffused Glow */
+    /* Ambient Warm Background Diffused Glow */
     .ambient-glow {
       position: fixed;
       border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.38;
+      filter: blur(120px);
+      opacity: 0.42;
       pointer-events: none;
       z-index: 0;
     }
-    .glow-1 { width: 500px; height: 500px; top: -140px; left: -120px; background: #fff5e4; }
-    .glow-2 { width: 520px; height: 520px; bottom: -130px; right: -120px; background: #e5ded0; }
+    .glow-1 { width: 540px; height: 540px; top: -140px; left: -120px; background: #fff5e4; }
+    .glow-2 { width: 560px; height: 560px; bottom: -130px; right: -120px; background: #e5ded0; }
 
-    /* Top Floating Dynamic Island (Matte Black on Creme) */
+    /* ═══════════════════════════════════════════════════════════
+       BORDER-BEAM & THINKING-ORB (LIBRARIES.DEV CSS ENGINE)
+    ═══════════════════════════════════════════════════════════ */
+    .border-beam-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    .border-beam-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(
+        transparent 0deg,
+        transparent 65%,
+        rgba(45, 212, 191, 0.5) 80%,
+        rgba(255, 255, 255, 0.95) 90%,
+        rgba(45, 212, 191, 0.5) 95%,
+        transparent 100%
+      );
+      animation: rotateBeam 6s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .border-beam-card::after {
+      content: '';
+      position: absolute;
+      inset: 1.5px;
+      background: var(--card-black);
+      border-radius: inherit;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .border-beam-card > * {
+      position: relative;
+      z-index: 2;
+    }
+    @keyframes rotateBeam {
+      100% { transform: rotate(360deg); }
+    }
+
+    .thinking-orb-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .thinking-orb {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.35;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      animation: orbDrift 7s ease-in-out infinite alternate;
+    }
+    .orb-teal {
+      top: -30px;
+      right: -20px;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.75), transparent 70%);
+    }
+    .orb-purple {
+      bottom: -30px;
+      left: -20px;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.75), transparent 70%);
+      animation-delay: -3.5s;
+    }
+    @keyframes orbDrift {
+      0% { transform: translate(0, 0) scale(0.92); }
+      50% { transform: translate(18px, 12px) scale(1.14); }
+      100% { transform: translate(-12px, 8px) scale(0.98); }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TOP DYNAMIC ISLAND (APPLE STYLE FLOATING CAPSULE)
+    ═══════════════════════════════════════════════════════════ */
     .top-island-wrap {
       position: absolute;
-      top: 10px;
+      top: 12px;
       left: 0;
       right: 0;
       display: flex;
@@ -82,8 +167,8 @@
     }
     .dynamic-island {
       pointer-events: auto;
-      background: var(--card-black);
-      border: 1px solid var(--card-border);
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       backdrop-filter: var(--blur);
       border-radius: 30px;
       padding: 6px 18px;
@@ -94,12 +179,15 @@
       font-weight: 600;
       color: var(--text-light);
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.15);
+      transition: all 0.22s var(--ease-spring);
     }
     .dynamic-island:hover {
-      background: #1b1e25;
-      transform: scale(1.02);
+      background: #111317;
+      transform: scale(1.03);
+    }
+    .dynamic-island:active {
+      transform: scale(0.96);
     }
     .island-cover {
       width: 22px;
@@ -132,35 +220,38 @@
       height: 30% !important;
     }
 
-    /* Viewport Carousel for Horizontal Pages */
+    /* ═══════════════════════════════════════════════════════════
+       VIEWPORT & BALANCED PAGE CONTAINER
+    ═══════════════════════════════════════════════════════════ */
     #dashboard-viewport {
       flex: 1;
       width: 100%;
       height: 100%;
       display: flex;
-      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.45s var(--ease-spring);
       z-index: 10;
     }
     .dash-page {
       min-width: 100vw;
       width: 100vw;
       height: 100%;
-      padding: 50px 24px 62px 24px;
+      padding: 56px 24px 68px 24px;
       box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
       overflow: hidden;
     }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 0: STANDBY OVERVIEW (MATCHES USER IMAGE 1 & 3)
+       PAGE 0: APPLE STANDBY OVERVIEW
     ═══════════════════════════════════════════════════════════ */
     .standby-wrapper {
       width: 100%;
       max-width: 1040px;
       height: 100%;
-      max-height: 400px;
+      max-height: 420px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -169,7 +260,7 @@
     .standby-top-grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
-      gap: 28px;
+      gap: 32px;
       align-items: center;
       flex: 1;
     }
@@ -187,6 +278,7 @@
       font-weight: 600;
       color: var(--text-dark-muted);
       margin-bottom: 4px;
+      cursor: pointer;
     }
     .hero-date {
       font-size: 21px;
@@ -202,157 +294,149 @@
       margin-bottom: 12px;
     }
     .hero-time {
-      font-size: 96px;
-      font-weight: 700;
-      letter-spacing: -4.5px;
+      font-size: 88px;
+      font-weight: 800;
+      letter-spacing: -3.5px;
       color: var(--text-dark);
       font-variant-numeric: tabular-nums;
     }
     .hero-time-sec {
       font-size: 32px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--accent-teal);
-      margin-left: 6px;
-      letter-spacing: -0.5px;
+      margin-left: 8px;
+      font-variant-numeric: tabular-nums;
     }
     .hero-weather-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-dark);
-      cursor: pointer;
-      width: fit-content;
-      padding: 7px 16px;
-      border-radius: 30px;
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-      transition: all 0.2s ease;
+      width: fit-content;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-spring);
     }
-    .hero-weather-pill:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-    }
+    .hero-weather-pill:hover { transform: translateY(-1px); }
 
-    /* Music Card (Matte Black on Creme) */
+    /* Frosted Standby Music Card */
     .music-card {
       background: var(--card-black);
       border: 1px solid var(--card-border);
       backdrop-filter: var(--blur);
       border-radius: 26px;
       padding: 20px 24px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.12);
+      color: var(--text-light);
       display: flex;
       flex-direction: column;
-      color: var(--text-light);
-      position: relative;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
     }
     .music-card-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      align-items: center;
     }
     .album-header-title {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
+      color: var(--text-light-muted);
     }
     .music-provider-badge {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--spotify-green);
+      background: rgba(29, 185, 84, 0.12);
+      border: 1px solid rgba(29, 185, 84, 0.25);
+      padding: 3px 10px;
+      border-radius: 20px;
       cursor: pointer;
     }
     .music-body {
       display: flex;
-      gap: 16px;
       align-items: center;
-      margin-bottom: 12px;
+      gap: 16px;
     }
     .album-art-wrap {
-      width: 96px;
-      height: 96px;
+      width: 72px;
+      height: 72px;
       border-radius: 14px;
       overflow: hidden;
       flex-shrink: 0;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       cursor: pointer;
+      transition: transform 0.2s var(--ease-spring);
     }
-    .album-art-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .track-details {
-      flex: 1;
-      min-width: 0;
-      cursor: pointer;
-    }
+    .album-art-wrap:hover { transform: scale(1.05); }
+    .album-art-img { width: 100%; height: 100%; object-fit: cover; }
+    .track-details { flex: 1; min-width: 0; cursor: pointer; }
     .track-tag {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      color: var(--text-light-muted);
-      letter-spacing: 0.05em;
+      color: var(--spotify-green);
+      letter-spacing: 0.04em;
       margin-bottom: 2px;
     }
     .track-title {
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 700;
       color: #fff;
-      letter-spacing: -0.4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      letter-spacing: -0.2px;
     }
     .track-artist {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-light-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
-    /* Scrubber Track */
-    .scrubber-wrap {
-      margin-bottom: 8px;
-    }
+    /* Scrubber System */
+    .scrubber-wrap { width: 100%; }
     .scrubber-track {
       width: 100%;
-      height: 5px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.16);
-      border-radius: 3px;
-      cursor: pointer;
+      border-radius: 4px;
       position: relative;
+      cursor: pointer;
+      overflow: visible;
     }
     .scrubber-fill {
       height: 100%;
-      background: #e2e8f0;
-      border-radius: 3px;
-      width: 8%;
+      background: #ffffff;
+      border-radius: 4px;
       position: relative;
+      transition: width 0.1s linear;
     }
     .scrubber-thumb {
-      width: 12px;
-      height: 12px;
-      background: #fff;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
+      background: #ffffff;
       position: absolute;
       right: -6px;
       top: -3.5px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-      display: none;
+      display: block;
     }
-    .scrubber-wrap:hover .scrubber-thumb { display: block; }
     .scrubber-wrap:hover .scrubber-fill { background: var(--spotify-green); }
     .scrubber-timestamps {
       display: flex;
@@ -369,8 +453,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 22px;
-      margin-bottom: 10px;
+      gap: 24px;
     }
     .ctrl-btn {
       background: none;
@@ -380,14 +463,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s ease;
+      transition: all 0.18s var(--ease-spring);
       padding: 6px;
     }
-    .ctrl-btn:hover { color: #fff; transform: scale(1.12); }
-    .ctrl-btn:active { transform: scale(0.9); }
+    .ctrl-btn:hover { color: #fff; transform: scale(1.14); }
+    .ctrl-btn:active { transform: scale(0.92); }
     .play-btn-main {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       background: #ffffff;
       color: #111216;
       border-radius: 50%;
@@ -401,7 +484,7 @@
       align-items: center;
       gap: 10px;
     }
-    .vol-icon { color: var(--text-light-muted); font-size: 13px; }
+    .vol-icon { color: var(--text-light-muted); font-size: 13px; cursor: pointer; }
     .vol-slider-custom {
       flex: 1;
       -webkit-appearance: none;
@@ -422,7 +505,7 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.5);
     }
 
-    /* Bottom 4 Mini Stats Cards (Image 3) */
+    /* Standby Bottom 4 Mini Stats Cards */
     .standby-bottom-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -431,7 +514,7 @@
     .mini-stat-card {
       background: var(--card-black);
       border: 1px solid var(--card-border-subtle);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 10px 14px;
       color: var(--text-light);
       display: flex;
@@ -439,41 +522,34 @@
       justify-content: space-between;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s var(--ease-spring);
     }
-    .mini-stat-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+    .mini-stat-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.22); }
     .mini-stat-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      color: var(--text-light-muted);
     }
     .mini-stat-val {
-      font-size: 22px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
       color: #fff;
+      font-variant-numeric: tabular-nums;
       margin: 2px 0;
-      letter-spacing: -0.5px;
     }
-    .mini-stat-sub {
-      font-size: 11px;
-      color: var(--text-light-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .mini-stat-sub { font-size: 10.5px; color: #64748b; font-weight: 600; }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 1: DEDICATED FULLSCREEN TIME / CLOCK SINGLE PAGE
+       PAGE 1: GIANT SINGLE TIME CLOCK (APPLE STANDBY CLOCK)
     ═══════════════════════════════════════════════════════════ */
-    .clock-single-container {
+    .clock-massive-card {
       width: 100%;
-      max-width: 980px;
+      max-width: 960px;
       height: 100%;
-      max-height: 400px;
+      max-height: 420px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -498,6 +574,7 @@
       padding: 5px 14px;
       border-radius: 20px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      cursor: pointer;
     }
     .clock-massive-display {
       display: flex;
@@ -534,40 +611,26 @@
       color: var(--text-dark);
       letter-spacing: -0.4px;
     }
-    .clock-weather-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 18px;
-      font-weight: 600;
-      color: #334155;
-      background: #ffffff;
-      border: 1px solid rgba(0,0,0,0.08);
-      padding: 8px 18px;
-      border-radius: 30px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
-      cursor: pointer;
-    }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 2: ONLY MUSIC + SYNCED LYRICS PAGE (EXACT REFERENCE)
+       PAGE 2: APPLE MUSIC & SYNCED LYRICS (TWO BALANCED CHASSIS)
     ═══════════════════════════════════════════════════════════ */
     .lyrics-container {
       width: 100%;
-      max-width: 980px;
+      max-width: 1040px;
       height: 100%;
-      max-height: 390px;
+      max-height: 420px;
       display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 36px;
-      align-items: center;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      align-items: stretch;
     }
     .lyrics-left-card {
       background: var(--card-black);
       border: 1px solid var(--card-border);
       backdrop-filter: var(--blur);
-      border-radius: 26px;
-      padding: 22px 24px;
+      border-radius: 28px;
+      padding: 22px 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -581,9 +644,9 @@
       gap: 16px;
     }
     .lyrics-art-big {
-      width: 82px;
-      height: 82px;
-      border-radius: 12px;
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
       overflow: hidden;
       flex-shrink: 0;
       border: 1px solid rgba(255,255,255,0.16);
@@ -591,11 +654,7 @@
       position: relative;
     }
     .lyrics-art-big img { width: 100%; height: 100%; object-fit: cover; }
-    .lyrics-track-info {
-      flex: 1;
-      min-width: 0;
-      text-align: left;
-    }
+    .lyrics-track-info { flex: 1; min-width: 0; text-align: left; }
     .lyrics-provider-label {
       font-size: 11px;
       font-weight: 600;
@@ -603,7 +662,7 @@
       margin-bottom: 2px;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
     .lyrics-track-title {
       font-size: 21px;
@@ -622,14 +681,53 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .lyrics-stage-clean {
-      height: 100%;
-      max-height: 360px;
+
+    /* Right: Apple Music Synced Lyrics Chassis */
+    .lyrics-right-card {
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 28px;
+      padding: 22px 28px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      height: 100%;
+      color: var(--text-light);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.24);
       position: relative;
       overflow: hidden;
+    }
+    .lyrics-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .lyrics-header-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+    .lyrics-live-dot {
+      color: var(--accent-teal);
+      animation: pulseDot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .lyrics-source-tag {
+      font-size: 10.5px;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 12px;
     }
     .lyrics-scroll-box {
       flex: 1;
@@ -637,32 +735,43 @@
       scroll-behavior: smooth;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 40px 10px 40px 0;
+      gap: 12px;
+      padding: 30px 10px 30px 0;
       mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
     }
     .lyrics-scroll-box::-webkit-scrollbar { width: 0px; }
     .lyric-line {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 600;
-      line-height: 1.4;
-      color: rgba(18, 19, 22, 0.32);
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.35);
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      padding: 4px 0;
+      transition: all 0.28s var(--ease-spring);
+      padding: 8px 12px;
+      border-radius: 10px;
+      filter: blur(0.3px);
       transform-origin: left center;
     }
-    .lyric-line:hover { color: rgba(18, 19, 22, 0.65); }
+    .lyric-line:hover {
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.05);
+      filter: blur(0);
+    }
     .lyric-line.active {
-      color: #121316;
-      font-size: 24px;
+      color: #ffffff;
+      font-size: 23px;
       font-weight: 800;
+      background: rgba(45, 212, 191, 0.12);
+      border-left: 3px solid var(--accent-teal);
+      padding-left: 14px;
+      filter: blur(0);
+      text-shadow: 0 0 18px rgba(45, 212, 191, 0.4);
       transform: scale(1.02);
     }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 4: MACRO DECK (MATCHES IMAGE 2)
+       PAGE 3: MACRO DECK (4x3 GRID + ACTION PILLS)
     ═══════════════════════════════════════════════════════════ */
     .deck-container {
       width: 100%;
@@ -694,7 +803,7 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: all 0.2s var(--ease-snappy);
       width: 100%;
     }
     .app-item:hover { transform: translateY(-3px) scale(1.06); }
@@ -745,7 +854,7 @@
       justify-content: space-between;
       cursor: pointer;
       color: var(--text-light);
-      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.18s var(--ease-spring);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
       flex: 1;
     }
@@ -782,7 +891,7 @@
     .badge-teal { color: #2dd4bf; background: rgba(45, 212, 191, 0.18); }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 5: PERFORMANCE & WAVEFORM GRAPHS (IMAGE 5)
+       PAGE 4: PERFORMANCE & WAVEFORM GRAPHS
     ═══════════════════════════════════════════════════════════ */
     .perf-container {
       width: 100%;
@@ -846,29 +955,21 @@
       height: 100%;
       display: block;
     }
-
-    /* Memory Card Specifics */
-    .mem-row {
+    .mem-stat-bar-group {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
-    .mem-bar-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .mem-bar-meta {
+    .mem-row {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      color: #94a3b8;
+      font-size: 12px;
+      color: var(--text-light-muted);
+      margin-bottom: 3px;
     }
     .mem-bar-bg {
-      width: 100%;
-      height: 5px;
+      height: 6px;
       background: rgba(255,255,255,0.1);
       border-radius: 3px;
       overflow: hidden;
@@ -876,159 +977,128 @@
     .mem-bar-fill {
       height: 100%;
       border-radius: 3px;
-      transition: width 0.5s ease;
+      transition: width 0.3s ease;
     }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 6: PROCESSES MONITOR (IMAGE 6)
+       PAGE 5: LIVE PROCESS MONITOR
     ═══════════════════════════════════════════════════════════ */
     .proc-container {
       width: 100%;
-      max-width: 980px;
+      max-width: 960px;
       height: 100%;
-      max-height: 400px;
+      max-height: 410px;
       background: var(--card-black);
       border: 1px solid var(--card-border);
       backdrop-filter: var(--blur);
       border-radius: 26px;
-      padding: 20px 24px;
+      padding: 18px 24px;
       display: flex;
       flex-direction: column;
       color: var(--text-light);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.22);
     }
-    .proc-top-bar {
+    .proc-header-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      align-items: center;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    .proc-summary {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: #f43f5e;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .proc-summary span {
-      color: var(--text-light-muted);
-      font-weight: 500;
-      text-transform: none;
-    }
-    .proc-toggle-group {
-      display: flex;
-      gap: 6px;
-      background: rgba(255,255,255,0.08);
-      padding: 3px;
-      border-radius: 20px;
-    }
-    .proc-toggle-btn {
-      padding: 4px 12px;
-      border-radius: 16px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      background: none;
+    .proc-title-box h3 { font-size: 16px; font-weight: 700; color: #fff; }
+    .proc-title-box p { font-size: 12px; color: var(--text-light-muted); }
+    .proc-sort-pills { display: flex; gap: 8px; }
+    .proc-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: #94a3b8;
-      transition: all 0.2s;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .proc-toggle-btn.active {
-      background: #ffffff;
-      color: #000;
+    .proc-pill.active {
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--accent-teal);
+      border-color: var(--accent-teal);
     }
     .proc-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px 18px;
       overflow-y: auto;
-      flex: 1;
       padding-right: 4px;
     }
-    .proc-grid::-webkit-scrollbar { width: 4px; }
-    .proc-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
     .proc-card-row {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px;
-      padding: 8px 12px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
     .proc-icon-box {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background: rgba(255,255,255,0.08);
+      background: rgba(255, 255, 255, 0.1);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      color: #cbd5e1;
-      flex-shrink: 0;
+      color: #38bdf8;
     }
-    .proc-info-box {
-      flex: 1;
-      min-width: 0;
-    }
+    .proc-info-box { flex: 1; min-width: 0; }
     .proc-name-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 3px;
-    }
-    .proc-name {
       font-size: 12.5px;
       font-weight: 600;
-      color: #fff;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .proc-name {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 140px;
     }
-    .proc-val-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-left: 6px;
-    }
+    .proc-val-label { font-size: 11px; color: var(--accent-teal); font-weight: 700; }
     .proc-bar-bg {
-      width: 100%;
       height: 4px;
-      background: rgba(255,255,255,0.1);
+      background: rgba(255, 255, 255, 0.1);
       border-radius: 2px;
       overflow: hidden;
     }
     .proc-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #f43f5e, #fb7185);
+      background: var(--accent-teal);
       border-radius: 2px;
     }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 7: ANTIGRAVITY AI QUOTA MONITOR (IMAGE 4)
+       PAGE 6: AI QUOTA MONITOR (ANTIGRAVITY 4-RING GAUGE)
     ═══════════════════════════════════════════════════════════ */
     .ai-quota-container {
       width: 100%;
-      max-width: 980px;
+      max-width: 900px;
       height: 100%;
       max-height: 400px;
       background: var(--card-black);
       border: 1px solid var(--card-border);
       backdrop-filter: var(--blur);
-      border-radius: 26px;
-      padding: 24px 32px;
+      border-radius: 28px;
+      padding: 24px 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       color: var(--text-light);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
     }
     .ai-quota-header {
       display: flex;
@@ -1038,115 +1108,112 @@
     .ai-logo-pill {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 17px;
+      gap: 10px;
+      font-size: 16px;
       font-weight: 700;
       color: #fff;
     }
     .ai-badge {
-      font-size: 11px;
-      font-weight: 700;
+      background: rgba(45, 212, 191, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.35);
       color: var(--accent-teal);
-      background: rgba(45, 212, 191, 0.15);
-      padding: 3px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 12px;
+      text-transform: uppercase;
     }
     .ai-rings-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 16px;
-      margin: 10px 0;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      align-items: center;
+      margin: 12px 0;
     }
     .ai-ring-item {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 16px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 16px;
-      padding: 12px 18px;
+      text-align: center;
+      gap: 10px;
     }
     .ring-svg-wrap {
-      width: 58px;
-      height: 58px;
+      width: 90px;
+      height: 90px;
       position: relative;
-      flex-shrink: 0;
     }
     .ring-svg-wrap svg {
-      transform: rotate(-90deg);
       width: 100%;
       height: 100%;
+      transform: rotate(-90deg);
     }
-    .ring-circle-bg {
-      stroke: rgba(255,255,255,0.12);
-      stroke-width: 5;
-      fill: none;
-    }
+    .ring-circle-bg { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 3.2; }
     .ring-circle-val {
-      stroke-width: 5;
-      stroke-linecap: round;
       fill: none;
-      transition: stroke-dashoffset 0.8s ease;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      transition: stroke-dasharray 0.5s ease;
     }
     .ring-text-center {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 14px;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
       font-weight: 800;
       color: #fff;
+      font-variant-numeric: tabular-nums;
     }
     .ring-label-box h4 {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #f1f5f9;
       margin-bottom: 2px;
     }
     .ring-label-box p {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-light-muted);
     }
 
     /* ═══════════════════════════════════════════════════════════
-       PAGE 8: PAIRING & CONNECTION HUB
+       PAGE 7: PAIRING & CONNECTION HUB
     ═══════════════════════════════════════════════════════════ */
     .pair-container {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       background: var(--card-black);
       border: 1px solid var(--card-border);
       backdrop-filter: var(--blur);
       border-radius: 28px;
-      padding: 26px 32px;
+      padding: 24px 30px;
       display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 32px;
+      grid-template-columns: 210px 1fr;
+      gap: 28px;
       align-items: center;
       color: var(--text-light);
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
     }
     .qr-frame {
-      width: 220px;
-      height: 220px;
+      width: 200px;
+      height: 200px;
       background: #000;
-      border-radius: 20px;
+      border-radius: 18px;
       border: 2px solid var(--accent-teal);
       padding: 10px;
-      box-shadow: 0 0 30px rgba(45, 212, 191, 0.35);
+      box-shadow: 0 0 30px rgba(45, 212, 191, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .qr-frame img { width: 100%; height: 100%; border-radius: 12px; }
-    .pair-info h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; color: #fff; }
-    .pair-tabs { display: flex; gap: 10px; margin: 14px 0; }
+    .qr-frame img { width: 100%; height: 100%; border-radius: 10px; }
+    .pair-info h2 { font-size: 21px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+    .pair-tabs { display: flex; gap: 8px; margin: 12px 0; }
     .pair-tab {
-      padding: 7px 16px;
+      padding: 6px 14px;
       border-radius: 20px;
       background: rgba(255, 255, 255, 0.08);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       color: #cbd5e1;
@@ -1158,7 +1225,7 @@
       color: var(--accent-teal);
       border-color: var(--accent-teal);
     }
-    .pair-details { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; }
+    .pair-details { font-size: 13px; color: #cbd5e1; line-height: 1.6; }
     .pair-code {
       display: inline-block;
       background: rgba(0, 0, 0, 0.5);
@@ -1170,7 +1237,7 @@
     }
 
     /* ═══════════════════════════════════════════════════════════
-       BOTTOM DOCK NAVIGATION BAR (MATCHES PHONEBOX DOT BAR)
+       BOTTOM DOCK NAVIGATION BAR
     ═══════════════════════════════════════════════════════════ */
     .bottom-dock-nav {
       position: absolute;
@@ -1202,7 +1269,7 @@
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.25);
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.25s var(--ease-spring);
     }
     .nav-dot:hover { background: rgba(255, 255, 255, 0.5); transform: scale(1.3); }
     .nav-dot.active {
@@ -1231,13 +1298,13 @@
     }
     .nav-btn-icon:hover { color: #fff; transform: scale(1.15); }
 
-    /* Toast Notification */
+    /* Action Toast */
     #action-toast {
       position: fixed;
       bottom: 60px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: var(--card-black);
+      background: var(--card-black-solid);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff;
       padding: 10px 24px;
@@ -1246,7 +1313,7 @@
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.25s var(--ease-spring);
       z-index: 999;
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
     }
@@ -1260,6 +1327,9 @@
 </head>
 <body>
 
+  <!-- Hidden HTML5 Audio Element for Free Streaming Previews -->
+  <audio id="local-audio" preload="auto" playsinline></audio>
+
   <!-- Ambient background glow -->
   <div class="ambient-glow glow-1"></div>
   <div class="ambient-glow glow-2"></div>
@@ -1267,8 +1337,8 @@
   <!-- Top Floating Dynamic Island Pill -->
   <div class="top-island-wrap">
     <div class="dynamic-island" onclick="togglePlayPause()">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E" class="island-cover" id="island-cover-img" alt="Album Cover">
-      <span id="island-song">Nothing playing</span>
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/25/65/3c256521-476e-af50-e9a1-6aacbe34b441/93624942191.jpg/600x600bb.jpg" class="island-cover" id="island-cover-img" alt="Album Cover">
+      <span id="island-song">Break from Toronto</span>
       <div class="equalizer-bars eq-paused" id="island-eq">
         <div class="eq-bar"></div>
         <div class="eq-bar"></div>
@@ -1283,16 +1353,16 @@
   <!-- Viewport Pages Container -->
   <div id="dashboard-viewport">
 
-    <!-- ════════════ PAGE 0: STANDBY OVERVIEW (IMAGE 1 & 3) ════════════ -->
+    <!-- ════════════ PAGE 0: STANDBY OVERVIEW ════════════ -->
     <div class="dash-page">
       <div class="standby-wrapper">
         
         <div class="standby-top-grid">
           <!-- Left: Meta, Date, Clock, Weather -->
           <div class="hero-clock-col">
-            <div class="hero-meta-row">
+            <div class="hero-meta-row" onclick="switchPage(7)">
               <span style="color:#22c55e;">●</span>
-              <span id="standby-host">Vaishnavis-MacBook-Pro</span>
+              <span id="standby-host">SyncBoard Desk Dock</span>
               <span style="color:#cbd5e1;">·</span>
               <span>Wi-Fi</span>
               <span style="color:#cbd5e1;">·</span>
@@ -1300,21 +1370,25 @@
             </div>
             <div class="hero-date" id="live-date">Saturday, 28 November</div>
             <div class="hero-time-row">
-              <div class="hero-time" id="live-time">15:10</div>
-              <div class="hero-time-sec" id="live-time-sec">49</div>
+              <div class="hero-time" id="live-time">17:45</div>
+              <div class="hero-time-sec" id="live-time-sec">22</div>
             </div>
             <div class="hero-weather-pill" onclick="switchPage(1)">
               <span id="weather-icon">☀️</span>
-              <span id="weather-text">32° Clear · Pune</span>
+              <span id="weather-text">30° Clear · Pune</span>
             </div>
           </div>
 
-          <!-- Right: Music Card -->
-          <div class="music-card">
+          <!-- Right: Music Card with Border Beam -->
+          <div class="music-card border-beam-card">
+            <div class="thinking-orb-wrap">
+              <div class="thinking-orb orb-teal"></div>
+            </div>
+
             <div class="music-card-header">
-              <span class="album-header-title" id="card-album-tag">MEDIA</span>
+              <span class="album-header-title" id="card-album-tag">PARTYNEXTDOOR</span>
               <div class="music-provider-badge" onclick="switchPage(2)">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
                 <span id="provider-name">Spotify</span>
                 <div class="equalizer-bars eq-paused" id="card-eq">
                   <div class="eq-bar"></div>
@@ -1326,12 +1400,12 @@
 
             <div class="music-body">
               <div class="album-art-wrap" onclick="switchPage(2)">
-                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E" class="album-art-img" id="music-cover-img" alt="Album Cover">
+                <img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/25/65/3c256521-476e-af50-e9a1-6aacbe34b441/93624942191.jpg/600x600bb.jpg" class="album-art-img" id="music-cover-img" alt="Album Cover">
               </div>
               <div class="track-details" onclick="switchPage(2)">
-                <div class="track-tag" id="track-tag">SPOTIFY • TAP FOR PLAYER</div>
-                <div class="track-title" id="track-name">Nothing playing</div>
-                <div class="track-artist" id="track-artist">Press ▶ to resume</div>
+                <div class="track-tag" id="track-tag">SPOTIFY • TAP FOR LYRICS</div>
+                <div class="track-title" id="track-name">Break from Toronto</div>
+                <div class="track-artist" id="track-artist">PARTYNEXTDOOR — PARTYNEXTDOOR</div>
               </div>
             </div>
 
@@ -1344,166 +1418,185 @@
               </div>
               <div class="scrubber-timestamps">
                 <span id="time-elapsed">0:00</span>
-                <span id="time-remaining">0:00</span>
+                <span id="time-remaining">-1:39</span>
               </div>
             </div>
 
             <!-- Controls -->
             <div class="media-buttons">
-              <button class="ctrl-btn" onclick="skipPrev()" title="Previous Track">
+              <button class="ctrl-btn" onclick="skipPrev()" title="Previous (⏮)">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
               </button>
               <button class="ctrl-btn play-btn-main" onclick="togglePlayPause()" title="Play / Pause">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="play-icon-svg"><path d="M8 5v14l11-7z"/></svg>
               </button>
-              <button class="ctrl-btn" onclick="skipNext()" title="Next Track">
+              <button class="ctrl-btn" onclick="skipNext()" title="Next (⏭)">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
               </button>
-            </div>
-
-            <!-- Volume Slider -->
-            <div class="volume-row">
-              <span class="vol-icon">🔈</span>
-              <input type="range" class="vol-slider-custom" id="vol-slider" min="0" max="100" value="50" oninput="changeVolume(this.value)">
-              <span class="vol-icon">🔊</span>
             </div>
           </div>
         </div>
 
-        <!-- Bottom 4 Mini Stats Row (Matching Image 3) -->
+        <!-- Bottom 4 Mini Stats Cards -->
         <div class="standby-bottom-row">
           <div class="mini-stat-card" onclick="switchPage(4)">
-            <div class="mini-stat-header"><span style="color:var(--accent-teal);">CPU</span> <span id="mini-cpu-temp">48°C</span></div>
-            <div class="mini-stat-val" id="mini-cpu-val">15%</div>
-            <div class="mini-stat-sub">Apple M1 8-Core</div>
+            <div class="mini-stat-header">
+              <span>CPU LOAD</span>
+              <span>⚡</span>
+            </div>
+            <div class="mini-stat-val" id="mini-cpu-val">28%</div>
+            <div class="mini-stat-sub">Apple M1 · 46°C</div>
           </div>
 
           <div class="mini-stat-card" onclick="switchPage(4)">
-            <div class="mini-stat-header"><span style="color:#4ade80;">GPU</span> <span>Unified</span></div>
-            <div class="mini-stat-val" id="mini-gpu-val">0%</div>
-            <div class="mini-stat-sub" id="mini-vram-sub">1.2 / 8 GB memory</div>
+            <div class="mini-stat-header">
+              <span>MEMORY</span>
+              <span id="mini-ram-pct" style="color:var(--accent-teal);">74%</span>
+            </div>
+            <div class="mini-stat-val" id="mini-ram-val">5.9 GB</div>
+            <div class="mini-stat-sub">of 8.0 GB Used</div>
+          </div>
+
+          <div class="mini-stat-card" onclick="switchPage(5)">
+            <div class="mini-stat-header">
+              <span>PROCESSES</span>
+              <span>📊</span>
+            </div>
+            <div class="mini-stat-val" id="mini-proc-val">488</div>
+            <div class="mini-stat-sub">32 GUI Apps Active</div>
           </div>
 
           <div class="mini-stat-card" onclick="switchPage(4)">
-            <div class="mini-stat-header"><span style="color:var(--accent-purple);">RAM (<span id="mini-ram-pct">79%</span>)</span> <span>Unified</span></div>
-            <div class="mini-stat-val" id="mini-ram-val">6.3 GB</div>
-            <div class="mini-stat-sub">6.3 / 8 GB</div>
-          </div>
-
-          <div class="mini-stat-card" onclick="switchPage(4)">
-            <div class="mini-stat-header"><span style="color:var(--accent-amber);">NETWORK</span> <span>Wi-Fi</span></div>
-            <div class="mini-stat-val" id="mini-net-val">55 KB/s</div>
-            <div class="mini-stat-sub" id="mini-net-sub">↓ 55 KB/s · 23 ms</div>
+            <div class="mini-stat-header">
+              <span>NETWORK</span>
+              <span style="color:#22c55e;">●</span>
+            </div>
+            <div class="mini-stat-val" id="mini-net-val">84 KB/s</div>
+            <div class="mini-stat-sub" id="mini-net-sub">↓ 84 KB/s · 18 ms</div>
           </div>
         </div>
 
       </div>
     </div>
 
-    <!-- ════════════ PAGE 1: DEDICATED FULLSCREEN TIME / CLOCK PAGE ════════════ -->
+    <!-- ════════════ PAGE 1: BIG SINGLE TIME CLOCK ════════════ -->
     <div class="dash-page">
-      <div class="clock-single-container">
-        
-        <!-- Top Info Meta -->
+      <div class="clock-massive-card">
         <div class="clock-top-meta">
-          <div class="clock-meta-badge">
+          <div class="clock-meta-badge" onclick="switchPage(0)">
             <span style="color:#22c55e;">●</span>
-            <span id="clock-page-host">Vaishnavis-MacBook-Pro</span>
-          </div>
-          <div class="clock-meta-badge">
-            <span>📶 Wi-Fi</span>
+            <span id="clock-page-host">SyncBoard</span>
           </div>
           <div class="clock-meta-badge">
             <span id="clock-page-batt">🔋 100%</span>
           </div>
-          <div class="clock-meta-badge" style="cursor:pointer;" onclick="toggleHourFormat()">
+          <div class="clock-meta-badge" onclick="toggleClockMode()" style="cursor:pointer;">
             <span id="hour-mode-badge">24H</span>
           </div>
         </div>
 
-        <!-- Massive Big Clock Display -->
         <div class="clock-massive-display">
-          <div class="clock-massive-digits" id="clock-massive-time">15:10</div>
-          <div class="clock-superscript-sec" id="clock-massive-sec">49</div>
+          <div class="clock-massive-digits" id="clock-massive-time">17:45</div>
+          <div class="clock-superscript-sec" id="clock-massive-sec">22</div>
         </div>
 
-        <!-- Bottom Date & Weather Row -->
         <div class="clock-bottom-date-row">
           <div class="clock-date-big" id="clock-page-date">Saturday, 28 November</div>
           <div class="clock-weather-badge" onclick="switchPage(0)">
             <span id="clock-page-weather-icon">☀️</span>
-            <span id="clock-page-weather-text">32° Clear · Pune</span>
+            <span id="clock-page-weather-text">30° Clear · Pune</span>
           </div>
         </div>
-
       </div>
     </div>
 
-    <!-- ════════════ PAGE 2: ONLY MUSIC + SYNCED LYRICS PAGE (EXACT REFERENCE) ════════════ -->
+    <!-- ════════════ PAGE 2: ONLY MUSIC + SYNCED LYRICS PAGE ════════════ -->
     <div class="dash-page">
       <div class="lyrics-container">
         
-        <!-- Left: Compact Dark Card (Album Art + Info on Top, Scrubber, Controls, Volume) -->
-        <div class="lyrics-left-card">
+        <!-- Left: Frosted Player Card with Border Beam & Thinking Orb -->
+        <div class="lyrics-left-card border-beam-card">
+          <div class="thinking-orb-wrap">
+            <div class="thinking-orb orb-teal"></div>
+            <div class="thinking-orb orb-purple"></div>
+          </div>
+
           <div class="lyrics-top-row">
             <div class="lyrics-art-big">
-              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E" id="lyrics-art-img" alt="Album Cover">
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/25/65/3c256521-476e-af50-e9a1-6aacbe34b441/93624942191.jpg/600x600bb.jpg" id="lyrics-art-img" alt="Album Cover">
             </div>
             <div class="lyrics-track-info">
               <div class="lyrics-provider-label">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
                 <span id="lyrics-provider-name">Spotify</span>
+                <div class="equalizer-bars eq-paused" id="lyrics-eq">
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                </div>
               </div>
-              <div class="lyrics-track-title" id="lyrics-song-title">Nothing playing</div>
-              <div class="lyrics-track-artist" id="lyrics-song-artist">Press ▶ to resume</div>
+              <div class="lyrics-track-title" id="lyrics-song-title">Break from Toronto</div>
+              <div class="lyrics-track-artist" id="lyrics-song-artist">PARTYNEXTDOOR — PARTYNEXTDOOR</div>
             </div>
           </div>
 
           <!-- Scrubber -->
-          <div class="scrubber-wrap" style="margin-bottom:0;">
+          <div class="scrubber-wrap">
             <div class="scrubber-track" onclick="seekAudio(event)">
               <div class="scrubber-fill" id="lyrics-scrubber-fill" style="width:0%;">
-                <div class="scrubber-thumb" style="display:block;"></div>
+                <div class="scrubber-thumb"></div>
               </div>
             </div>
             <div class="scrubber-timestamps">
               <span id="lyrics-time-elapsed">0:00</span>
-              <span id="lyrics-time-remaining">0:00</span>
+              <span id="lyrics-time-remaining">-1:39</span>
             </div>
           </div>
 
           <!-- Playback Controls -->
-          <div class="media-buttons" style="margin-bottom:0; gap:28px;">
-            <button class="ctrl-btn" onclick="skipPrev()" title="Previous">
+          <div class="media-buttons" style="gap:28px;">
+            <button class="ctrl-btn" onclick="skipPrev()" title="Previous (⏮)">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
             </button>
-            <button class="ctrl-btn play-btn-main" onclick="togglePlayPause()" title="Play / Pause" style="width:46px;height:46px;">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="lyrics-play-icon"><path d="M8 5v14l11-7z"/></svg>
+            <button class="ctrl-btn play-btn-main" onclick="togglePlayPause()" title="Play / Pause" style="width:52px;height:52px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" id="lyrics-play-icon"><path d="M8 5v14l11-7z"/></svg>
             </button>
-            <button class="ctrl-btn" onclick="skipNext()" title="Next">
+            <button class="ctrl-btn" onclick="skipNext()" title="Next (⏭)">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
             </button>
           </div>
 
           <!-- Volume Slider -->
           <div class="volume-row">
-            <span class="vol-icon">🔈</span>
-            <input type="range" class="vol-slider-custom" id="lyrics-vol-slider" min="0" max="100" value="50" oninput="changeVolume(this.value)">
-            <span class="vol-icon">🔊</span>
+            <span class="vol-icon" onclick="changeVolume(0)">🔈</span>
+            <input type="range" class="vol-slider-custom" id="lyrics-vol-slider" min="0" max="100" value="75" oninput="changeVolume(this.value)">
+            <span class="vol-icon" onclick="changeVolume(100)">🔊</span>
           </div>
         </div>
 
-        <!-- Right: Clean Open Synced Lyrics -->
-        <div class="lyrics-stage-clean">
+        <!-- Right: Apple Music Synced Lyrics Card -->
+        <div class="lyrics-right-card border-beam-card">
+          <div class="thinking-orb-wrap">
+            <div class="thinking-orb orb-teal" style="animation-delay: -3.5s;"></div>
+          </div>
+
+          <div class="lyrics-header-row">
+            <div class="lyrics-header-pill">
+              <span class="lyrics-live-dot">●</span>
+              <span>LIVE SYNCED LYRICS</span>
+            </div>
+            <div class="lyrics-source-tag" id="lyrics-source-badge">LRCLIB API</div>
+          </div>
+
           <div class="lyrics-scroll-box" id="lyrics-scroll-box">
-            <div class="lyric-line" style="text-align:left; padding:40px 0;">Play a song on Spotify to view live synced lyrics</div>
+            <div class="lyric-line" style="text-align:left; padding:40px 0;">Loading synced lyrics from LRCLIB...</div>
           </div>
         </div>
 
       </div>
     </div>
 
-    <!-- ════════════ PAGE 4: MACRO DECK (MATCHES IMAGE 2) ════════════ -->
+    <!-- ════════════ PAGE 3: MACRO DECK ════════════ -->
     <div class="dash-page">
       <div class="deck-container">
         
@@ -1551,101 +1644,104 @@
             <span class="app-name">Claude</span>
           </div>
 
-          <div class="app-item" onclick="launchApp('chatgpt', 'ChatGPT')">
-            <div class="app-icon-frame" style="background:#10a37f;">
-              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
-                <path d="M20.5 10.5a5.5 5.5 0 0 0-4.8-5.46V4a2 2 0 0 0-2-2h-3.4a2 2 0 0 0-2 2v1.04A5.5 5.5 0 0 0 3.5 10.5c0 1.25.42 2.41 1.13 3.33A5.5 5.5 0 0 0 5.5 20h13a5.5 5.5 0 0 0 .87-6.17c.71-.92 1.13-2.08 1.13-3.33z"/>
-              </svg>
-            </div>
-            <span class="app-name">ChatGPT</span>
-          </div>
-
-          <div class="app-item" onclick="launchApp('antigravity', 'Antigravity IDE')">
-            <div class="app-icon-frame" style="background:linear-gradient(135deg, #2dd4bf, #6366f1);">
-              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
-                <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.5-6.2-4.6-6.2 4.6 2.4-7.5-6.2-4.5h7.6z"/>
-              </svg>
-            </div>
-            <span class="app-name">Antigravity</span>
-          </div>
-
-          <div class="app-item" onclick="launchApp('postman', 'Postman')">
-            <div class="app-icon-frame" style="background:#FF6C37;">
-              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
-                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.5l-3-2 1.5-3.5 3.5 1.5z"/>
-              </svg>
-            </div>
-            <span class="app-name">Postman</span>
-          </div>
-
           <div class="app-item" onclick="launchApp('spotify', 'Spotify')">
             <div class="app-icon-frame" style="background:#1db954;">
-              <svg class="app-svg" viewBox="0 0 24 24" fill="#000">
-                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.5 14.5a.8.8 0 0 1-1.1.2c-2.3-1.4-5.2-1.7-8.6-.9a.8.8 0 0 1-.4-1.5c3.8-.9 7-.5 9.6 1.1.4.3.5.7.3 1.1zm1.2-2.7a1 1 0 0 1-1.4.3c-2.7-1.6-6.8-2.1-10-1.1a1 1 0 0 1-.6-1.9c3.7-1.1 8.2-.6 11.4 1.4a1 1 0 0 1 .6 1.3zm.1-2.8C14.6 9.3 9.4 9.1 6.4 10a1.2 1.2 0 1 1-.7-2.3c3.5-1.1 9.3-.8 13 1.4a1.2 1.2 0 0 1-1.3 2z"/>
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
               </svg>
             </div>
             <span class="app-name">Spotify</span>
           </div>
 
-          <div class="app-item" onclick="launchApp('discord', 'Discord')">
-            <div class="app-icon-frame" style="background:#5865F2;">
-              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
-                <path d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5.1.1 0 0 0-.1.1c-.2.4-.4.9-.6 1.3a18.3 18.3 0 0 0-5.4 0c-.2-.4-.4-.9-.6-1.3a.1.1 0 0 0-.1-.1A19.8 19.8 0 0 0 3.7 4.4a.1.1 0 0 0 0 .1C.8 8.8.1 13 .3 17.2a.1.1 0 0 0 .1.1 19.9 19.9 0 0 0 6 3 .1.1 0 0 0 .1 0c.5-.7.9-1.4 1.3-2.1a.1.1 0 0 0-.1-.2 13 13 0 0 1-1.8-.9.1.1 0 0 1 0-.2c.1-.1.3-.2.4-.3a14.2 14.2 0 0 0 12.4 0c.1.1.3.2.4.3a.1.1 0 0 1 0 .2 13.1 13.1 0 0 1-1.8.9.1.1 0 0 0-.1.2c.4.7.8 1.4 1.3 2.1a.1.1 0 0 0 .1 0 19.8 19.8 0 0 0 6-3 .1.1 0 0 0 .1-.1c.3-4.8-.7-9-3-12.8a.1.1 0 0 0-.1 0zM8.5 14.8c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3c1.2 0 2.1 1 2 2.3 0 1.3-.9 2.3-2 2.3zm7 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3c1.2 0 2.1 1 2 2.3 0 1.3-.9 2.3-2 2.3z"/>
+          <div class="app-item" onclick="launchApp('slack', 'Slack')">
+            <div class="app-icon-frame" style="background:#4A154B;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#ECB22E">
+                <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313z"/>
               </svg>
             </div>
-            <span class="app-name">Discord</span>
+            <span class="app-name">Slack</span>
           </div>
 
           <div class="app-item" onclick="launchApp('notion', 'Notion')">
-            <div class="app-icon-frame" style="background:#fff;">
-              <svg class="app-svg" viewBox="0 0 24 24" fill="#000">
-                <path d="M4.5 3.8l11.4-1.8a2.5 2.5 0 0 1 2.8 2.2l.8 13.5a2.5 2.5 0 0 1-2.2 2.7l-11.4 1.8a2.5 2.5 0 0 1-2.8-2.2L2.3 6.5A2.5 2.5 0 0 1 4.5 3.8zm3.2 4l-.4 8.7 3.3-.5v-4.4l3.8 4.9 3.2-.5.4-8.7-3.2.5v4.5L11 7.3l-3.3.5z"/>
-              </svg>
+            <div class="app-icon-frame" style="background:#000;">
+              <span style="font-size:24px; font-weight:800; color:#fff;">N</span>
             </div>
             <span class="app-name">Notion</span>
           </div>
 
-          <div class="app-item" onclick="launchApp('docker', 'Docker')">
-            <div class="app-icon-frame" style="background:#2496ED;">
-              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
-                <path d="M13 8h2v2h-2zm-3 0h2v2h-2zm-3 0h2v2H7zm6-3h2v2h-2zm-3 0h2v2h-2zm9 7c-.2-.1-.5-.2-.7-.2-.2 0-.5 0-.7.1-.4-1.2-1.5-2-2.8-2-.3 0-.6.1-.9.2V9h-2v3H3c-.6 0-1 .4-1 1 0 4.4 3.6 8 8 8 5.6 0 9.8-3.9 10-9.2.7.2 1.4-.2 1.6-.7.2-.5-.1-1.1-.6-1.1z"/>
+          <div class="app-item" onclick="launchApp('figma', 'Figma')">
+            <div class="app-icon-frame" style="background:#2C2D30;">
+              <svg class="app-svg" viewBox="0 0 24 24">
+                <circle cx="15" cy="12" r="3" fill="#1ABCFE"/>
+                <path d="M6 3h6v6H6z" fill="#F24E1E"/>
+                <path d="M12 3h6a3 3 0 0 1 0 6h-6z" fill="#FF7262"/>
+                <path d="M6 9h6v6H6z" fill="#A259FF"/>
+                <path d="M6 15h6a3 3 0 0 1-3 3 3 3 0 0 1-3-3z" fill="#0ACF83"/>
               </svg>
             </div>
-            <span class="app-name">Docker</span>
+            <span class="app-name">Figma</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('whatsapp', 'WhatsApp')">
+            <div class="app-icon-frame" style="background:#25D366;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+              </svg>
+            </div>
+            <span class="app-name">WhatsApp</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('mail', 'Mail')">
+            <div class="app-icon-frame" style="background:#0284c7;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <span class="app-name">Mail</span>
           </div>
 
           <div class="app-item" onclick="launchApp('github', 'GitHub')">
             <div class="app-icon-frame" style="background:#24292e;">
               <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
               </svg>
             </div>
             <span class="app-name">GitHub</span>
           </div>
+
+          <div class="app-item" onclick="launchApp('notes', 'Notes')">
+            <div class="app-icon-frame" style="background:#f59e0b;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+              </svg>
+            </div>
+            <span class="app-name">Notes</span>
+          </div>
         </div>
 
-        <!-- Right Side: 4 Action Pills -->
+        <!-- Pill Quick Macro Actions -->
         <div class="pill-stack">
           <div class="deck-pill-btn" onclick="executeAction('lock')">
             <div class="pill-btn-left">
               <div class="pill-icon-circle">🔒</div>
-              <span class="pill-label">Lock PC</span>
+              <span class="pill-label">Lock Mac</span>
             </div>
-            <span class="pill-badge badge-blue">Now</span>
+            <span class="pill-badge badge-blue">Display</span>
           </div>
 
           <div class="deck-pill-btn" onclick="executeAction('snip')">
             <div class="pill-btn-left">
               <div class="pill-icon-circle">✂️</div>
-              <span class="pill-label">Snip</span>
+              <span class="pill-label">Screenshot</span>
             </div>
-            <span class="pill-badge badge-red">Area</span>
+            <span class="pill-badge badge-teal">Capture</span>
           </div>
 
           <div class="deck-pill-btn" onclick="executeAction('mute')">
             <div class="pill-btn-left">
               <div class="pill-icon-circle" id="mute-pill-icon">🔊</div>
-              <span class="pill-label">Mute</span>
+              <span class="pill-label">Mute Audio</span>
             </div>
             <span class="pill-badge badge-green" id="mute-pill-badge">Sound on</span>
           </div>
@@ -1653,107 +1749,105 @@
           <div class="deck-pill-btn" onclick="executeAction('desktop')">
             <div class="pill-btn-left">
               <div class="pill-icon-circle">🖥️</div>
-              <span class="pill-label">Desktop</span>
+              <span class="pill-label">Mission Control</span>
             </div>
-            <span class="pill-badge badge-teal">Toggle</span>
+            <span class="pill-badge badge-teal">Spaces</span>
           </div>
         </div>
 
       </div>
     </div>
 
-    <!-- ════════════ PAGE 5: PERFORMANCE & WAVEFORM GRAPHS (IMAGE 5) ════════════ -->
+    <!-- ════════════ PAGE 4: PERFORMANCE & WAVEFORM GRAPHS ════════════ -->
     <div class="dash-page">
       <div class="perf-container">
-        <!-- PROCESSOR -->
+        
+        <!-- CPU Card -->
         <div class="perf-card">
           <div class="perf-header">
-            <span class="perf-title" style="color:var(--accent-teal);">Processor</span>
-            <span class="perf-sub-chip">Apple M1 · <span id="perf-cpu-temp">47°C</span></span>
+            <span class="perf-title" style="color:var(--accent-teal);">CPU ACTIVITY</span>
+            <div class="perf-sub-chip">Apple M1 · 8-Core</div>
           </div>
           <div class="perf-val-row">
-            <div class="perf-val" id="perf-cpu-val">10%</div>
+            <div class="perf-val" id="perf-cpu-val">28%</div>
+            <span style="font-size:13px; color:var(--text-light-muted);" id="perf-uptime">Up 2 h 40 min</span>
           </div>
           <div class="perf-canvas-wrap">
             <canvas id="cpu-chart" class="perf-canvas"></canvas>
           </div>
         </div>
 
-        <!-- GRAPHICS -->
+        <!-- Memory Card -->
         <div class="perf-card">
           <div class="perf-header">
-            <span class="perf-title" style="color:#4ade80;">Graphics</span>
-            <span class="perf-sub-chip">Apple M1 · <span id="perf-vram-sub">1.2 / 8 GB</span></span>
+            <span class="perf-title" style="color:var(--accent-purple);">UNIFIED MEMORY</span>
+            <div class="perf-sub-chip" id="mem-ram-label">5.9 / 8.0 GB</div>
+          </div>
+          <div class="mem-stat-bar-group">
+            <div>
+              <div class="mem-row"><span>App Memory</span><span id="mem-app-pct">74%</span></div>
+              <div class="mem-bar-bg"><div class="mem-bar-fill" id="mem-ram-bar" style="width:74%; background:var(--accent-purple);"></div></div>
+            </div>
+            <div>
+              <div class="mem-row"><span>Storage (Macintosh HD)</span><span id="mem-disk-label">80%</span></div>
+              <div class="mem-bar-bg"><div class="mem-bar-fill" id="mem-disk-bar" style="width:80%; background:#38bdf8;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GPU Card -->
+        <div class="perf-card">
+          <div class="perf-header">
+            <span class="perf-title" style="color:#4ade80;">GPU LOAD</span>
+            <div class="perf-sub-chip">Metal 3 Engine</div>
           </div>
           <div class="perf-val-row">
-            <div class="perf-val" id="perf-gpu-val">0%</div>
+            <div class="perf-val" id="perf-gpu-val">8%</div>
+            <span style="font-size:13px; color:var(--text-light-muted);">1.2 GB VRAM</span>
           </div>
           <div class="perf-canvas-wrap">
             <canvas id="gpu-chart" class="perf-canvas"></canvas>
           </div>
         </div>
 
-        <!-- MEMORY BREAKDOWN -->
+        <!-- Network Waveform Card -->
         <div class="perf-card">
           <div class="perf-header">
-            <span class="perf-title" style="color:var(--accent-purple);">Memory</span>
-            <span class="perf-sub-chip" id="perf-uptime">Up 2 h 40 min</span>
-          </div>
-          <div class="mem-row">
-            <div class="mem-bar-item">
-              <div class="mem-bar-meta"><span>RAM</span><span id="mem-ram-label">6.2 / 8 GB</span></div>
-              <div class="mem-bar-bg"><div class="mem-bar-fill" id="mem-ram-bar" style="width: 78%; background:#c084fc;"></div></div>
-            </div>
-            <div class="mem-bar-item">
-              <div class="mem-bar-meta"><span>VRAM</span><span>1.2 / 8 GB</span></div>
-              <div class="mem-bar-bg"><div class="mem-bar-fill" style="width: 15%; background:#4ade80;"></div></div>
-            </div>
-            <div class="mem-bar-item">
-              <div class="mem-bar-meta"><span>DISK</span><span id="mem-disk-label">79%</span></div>
-              <div class="mem-bar-bg"><div class="mem-bar-fill" id="mem-disk-bar" style="width: 79%; background:#60a5fa;"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- NETWORK SPEED & GRAPH -->
-        <div class="perf-card">
-          <div class="perf-header">
-            <span class="perf-title" style="color:var(--accent-amber);">Network</span>
-            <span class="perf-sub-chip" id="perf-ping-label">Ping 23 ms · loss 0%</span>
+            <span class="perf-title" style="color:var(--accent-amber);">NETWORK I/O</span>
+            <div class="perf-sub-chip" id="perf-net-speed">↓ 84 KB/s</div>
           </div>
           <div class="perf-val-row">
-            <div class="perf-val" id="perf-net-speed" style="font-size:28px;">↓ 55 KB/s</div>
-            <div style="font-size:14px; color:#60a5fa;" id="perf-net-out">↑ 12 KB/s</div>
+            <div class="perf-val" id="perf-ping-val">18 ms</div>
+            <span style="font-size:13px; color:var(--text-light-muted);" id="perf-net-out">↑ 16 KB/s</span>
           </div>
           <div class="perf-canvas-wrap">
             <canvas id="net-chart" class="perf-canvas"></canvas>
           </div>
         </div>
+
       </div>
     </div>
 
-    <!-- ════════════ PAGE 6: LIVE PROCESSES MONITOR (IMAGE 6) ════════════ -->
+    <!-- ════════════ PAGE 5: LIVE PROCESS MONITOR ════════════ -->
     <div class="dash-page">
       <div class="proc-container">
-        <div class="proc-top-bar">
-          <div class="proc-summary">
-            <span>PROCESSES</span>
-            <span>Total CPU <span id="proc-total-cpu">14%</span> · <span id="proc-total-count">480</span> processes</span>
+        <div class="proc-header-row">
+          <div class="proc-title-box">
+            <h3>⚡ Live macOS Process Activity</h3>
+            <p><span id="proc-total-count">488</span> processes running · Overall CPU: <span id="proc-total-cpu">28%</span></p>
           </div>
-          <div class="proc-toggle-group">
-            <button class="proc-toggle-btn active" id="btn-proc-cpu" onclick="setProcSort('cpu')">CPU</button>
-            <button class="proc-toggle-btn" id="btn-proc-ram" onclick="setProcSort('ram')">RAM</button>
+          <div class="proc-sort-pills">
+            <button class="proc-pill active" id="btn-proc-cpu" onclick="setProcSort('cpu')">Sort by CPU</button>
+            <button class="proc-pill" id="btn-proc-ram" onclick="setProcSort('ram')">Sort by RAM</button>
           </div>
         </div>
-
         <div class="proc-grid" id="proc-grid">
-          <!-- Populated dynamically via JS -->
           <div style="color:#64748b; font-size:13px; text-align:center; grid-column: span 2; padding:30px;">Loading live processes...</div>
         </div>
       </div>
     </div>
 
-    <!-- ════════════ PAGE 7: ANTIGRAVITY AI QUOTA MONITOR (IMAGE 4) ════════════ -->
+    <!-- ════════════ PAGE 6: ANTIGRAVITY AI QUOTA MONITOR ════════════ -->
     <div class="dash-page">
       <div class="ai-quota-container">
         <div class="ai-quota-header">
@@ -1831,7 +1925,7 @@
       </div>
     </div>
 
-    <!-- ════════════ PAGE 8: PAIRING & CONNECTION HUB ════════════ -->
+    <!-- ════════════ PAGE 7: PAIRING & CONNECTION HUB ════════════ -->
     <div class="dash-page">
       <div class="pair-container">
         <div class="qr-frame">
@@ -1899,56 +1993,115 @@
     </div>
   </div>
 
-  <!-- Feedback Toast -->
-  <div id="action-toast">Action Executed</div>
+  <div id="action-toast"></div>
 
   <script>
-    /* ═══════════════════════════════════════════════════════════
-       STATE & CONTROLS
-    ═══════════════════════════════════════════════════════════ */
+    // ═══════════════════════════════════════════════════════════
+    // SYNCBOARD CLIENT ENGINE (STANDBY, MOTION & SYNC)
+    // ═══════════════════════════════════════════════════════════
+
     const TOTAL_PAGES = 8;
     let currentPage = 0;
     const viewport = document.getElementById('dashboard-viewport');
-    const DEFAULT_ART = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E";
-    let isPlaying = false;
     let ws = null;
-    let localIp = '10.79.169.212';
+    let is24HourMode = true;
+
+    // Media & Player State
+    let isPlaying = false;
+    let currentTrackIndex = 0;
+    let currentTrackName = 'Break from Toronto';
+    let currentArtistName = 'PARTYNEXTDOOR';
+    let currentAlbumName = 'PARTYNEXTDOOR';
     let currentMediaSource = 'Spotify';
-    let trackDuration = 0;
+    let trackDuration = 99;
     let trackPosition = 0;
-    let currentTrackName = '';
-    let currentArtistName = '';
-    let is24HourFormat = true;
-    let procSortMode = 'cpu';
+    let currentVolume = 75;
+
+    // Built-in Track Library with LRCLIB & iTunes Fallbacks
+    const TRACK_LIBRARY = [
+      {
+        title: "Break from Toronto",
+        artist: "PARTYNEXTDOOR",
+        album: "PARTYNEXTDOOR",
+        duration: 99,
+        fallbackLrc: `[00:03.92] P-P-P-P-P-PARTY
+[00:05.72] That smile on your face
+[00:08.67] Makes it easy to trust you
+[00:13.46] Those in (yeah)
+[00:14.24] Those in (yeah)
+[00:15.37] Those in (yeah)
+[00:16.51] This what 'Sauga feels like in the night time
+[00:18.76] Watch what she doin' when the light shine
+[00:20.68] Still fuckin' with the same ass niggas
+[00:24.04] I know you want a break
+[00:27.42] I-I-I know you want a break from Toronto
+[00:30.98] Oh-oh (girl)
+[00:34.50] West side
+[00:37.75] Oh-oh, ooh, girl
+[00:41.34] Oh-oh
+[00:45.02] P-P-P-P-PARTY
+[00:48.12] I know you want a break from Toronto
+[00:52.34] You need something different in your life`
+      },
+      {
+        title: "Ivy",
+        artist: "Frank Ocean",
+        album: "Blonde",
+        duration: 249
+      },
+      {
+        title: "Starboy",
+        artist: "The Weeknd",
+        album: "Starboy",
+        duration: 230
+      },
+      {
+        title: "Snooze",
+        artist: "SZA",
+        album: "SOS",
+        duration: 201
+      },
+      {
+        title: "Die For You",
+        artist: "The Weeknd",
+        album: "Starboy",
+        duration: 260
+      }
+    ];
 
     // Chart Waveform Histories
     const cpuHistory = [12, 14, 11, 15, 18, 14, 16, 12, 15, 13, 17, 10];
     const gpuHistory = [0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0];
     const netInHistory = [20, 35, 18, 45, 90, 60, 40, 55, 80, 50, 65, 55];
     const netOutHistory = [5, 8, 4, 12, 25, 10, 8, 12, 18, 9, 14, 12];
+    let procSortMode = 'cpu';
 
     // Lyrics State
     let parsedLyrics = [];
-    let isSyncedLyrics = false;
+    let isSyncedLyrics = true;
     let currentActiveLyricIndex = -1;
 
-    // Switch Page Carousel
+    const localAudio = document.getElementById('local-audio');
+
+    // ─── MOTION & PAGE SWITCHING (EMIL KOWALSKI GUIDANCE) ─────────
+
     function switchPage(index) {
       if (index < 0 || index >= TOTAL_PAGES) return;
+      hapticFeedback(14);
       currentPage = index;
       viewport.style.transform = `translateX(-${index * 100}vw)`;
       document.querySelectorAll('.nav-dot').forEach((dot, i) => {
         dot.classList.toggle('active', i === index);
       });
       if (index === 2) {
-        ensureLyricsLoaded(currentArtistName, currentTrackName);
+        ensureLyricsLoaded(currentArtistName, currentTrackName, trackDuration);
       }
       if (index === 4) {
         renderCharts();
       }
     }
 
-    // Touch Swipe Navigation for phones
+    // Touch Swipe Navigation for mobile & kiosk
     let touchStartX = 0;
     let touchEndX = 0;
     document.addEventListener('touchstart', e => {
@@ -1962,211 +2115,227 @@
       const diff = touchEndX - touchStartX;
       if (Math.abs(diff) > 50) {
         if (diff < 0 && currentPage < TOTAL_PAGES - 1) switchPage(currentPage + 1);
-        if (diff > 0 && currentPage > 0) switchPage(currentPage - 1);
+        else if (diff > 0 && currentPage > 0) switchPage(currentPage - 1);
       }
     }
 
-    // Keyboard Arrow Keys
+    // Keyboard Shortcuts
     document.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' && currentPage < TOTAL_PAGES - 1) switchPage(currentPage + 1);
-      if (e.key === 'ArrowLeft' && currentPage > 0) switchPage(currentPage - 1);
+      if (['input', 'textarea'].includes(document.activeElement.tagName.toLowerCase())) return;
+      if (e.key === 'ArrowRight' || e.key === 'j') switchPage(currentPage + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'k') switchPage(currentPage - 1);
+      if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+      if (e.key >= '1' && e.key <= '8') switchPage(parseInt(e.key) - 1);
     });
 
-    // Live Clock & Date Update
+    // ─── CLOCK & STANDBY ENGINE ─────────────────────────────────
+
     function updateClock() {
       const now = new Date();
-      const hours = now.getHours();
+      let hours = now.getHours();
       const minutes = String(now.getMinutes()).padStart(2, '0');
       const seconds = String(now.getSeconds()).padStart(2, '0');
 
-      let displayHours = hours;
-      if (!is24HourFormat) {
-        displayHours = hours % 12 || 12;
-      } else {
-        displayHours = String(hours).padStart(2, '0');
+      if (!is24HourMode) {
+        hours = hours % 12 || 12;
       }
+      const hoursStr = String(hours).padStart(2, '0');
 
-      // Standby Clock (Page 0)
-      document.getElementById('live-time').textContent = `${displayHours}:${minutes}`;
-      document.getElementById('live-time-sec').textContent = seconds;
+      // Standby Clock
+      const liveTime = document.getElementById('live-time');
+      const liveSec = document.getElementById('live-time-sec');
+      if (liveTime) liveTime.textContent = `${hoursStr}:${minutes}`;
+      if (liveSec) liveSec.textContent = seconds;
+
+      // Big Massive Clock (Page 1)
+      const bigTime = document.getElementById('clock-massive-time');
+      const bigSec = document.getElementById('clock-massive-sec');
+      if (bigTime) bigTime.textContent = `${hoursStr}:${minutes}`;
+      if (bigSec) bigSec.textContent = seconds;
+
+      // Formatted Date
       const options = { weekday: 'long', day: 'numeric', month: 'long' };
-      document.getElementById('live-date').textContent = now.toLocaleDateString('en-US', options);
-
-      // Dedicated Clock Page (Page 1)
-      document.getElementById('clock-massive-time').textContent = `${displayHours}:${minutes}`;
-      document.getElementById('clock-massive-sec').textContent = seconds;
-      document.getElementById('clock-page-date').textContent = now.toLocaleDateString('en-US', options);
+      const dateStr = now.toLocaleDateString('en-GB', options);
+      const liveDate = document.getElementById('live-date');
+      const pageDate = document.getElementById('clock-page-date');
+      if (liveDate) liveDate.textContent = dateStr;
+      if (pageDate) pageDate.textContent = dateStr;
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    function toggleHourFormat() {
-      is24HourFormat = !is24HourFormat;
-      document.getElementById('hour-mode-badge').textContent = is24HourFormat ? '24H' : '12H';
+    function toggleClockMode() {
+      hapticFeedback(20);
+      is24HourMode = !is24HourMode;
+      document.getElementById('hour-mode-badge').textContent = is24HourMode ? '24H' : '12H';
       updateClock();
-      showToast(`⏰ Switched to ${is24HourFormat ? '24-Hour' : '12-Hour'} Format`);
     }
 
-    // ─── SPOTIFY / MEDIA CONTROLS ─────────────────────────────
+    // ─── OPEN-METEO LIVE WEATHER INTEGRATION ────────────────────
 
-    // Play / Pause Toggle (Real Spotify & macOS MediaRemote Control)
-    async function togglePlayPause() {
-      const nextState = !isPlaying;
-      setPlayState(nextState);
-      showToast(nextState ? (currentTrackName ? `▶️ Playing ${currentTrackName}` : '▶️ Opening Spotify...') : '⏸️ Paused');
+    async function fetchLiveWeather() {
       try {
-        await fetch(agentUrl('/api/media/playpause'), { method: 'POST' });
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=18.5204&longitude=73.8567&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code&timezone=auto');
+        if (res.ok) {
+          const data = await res.json();
+          const c = data.current;
+          if (c) {
+            const temp = Math.round(c.temperature_2m);
+            const code = c.weather_code;
+            const isDay = c.is_day !== 0;
+            let desc = 'Clear';
+            let icon = isDay ? '☀️' : '🌙';
+            
+            if (code === 0) { desc = isDay ? 'Sunny' : 'Clear Sky'; icon = isDay ? '☀️' : '🌙'; }
+            else if (code === 1 || code === 2) { desc = 'Partly Cloudy'; icon = isDay ? '⛅' : '☁️'; }
+            else if (code === 3) { desc = 'Overcast'; icon = '☁️'; }
+            else if (code === 45 || code === 48) { desc = 'Foggy'; icon = '🌫️'; }
+            else if (code >= 51 && code <= 67) { desc = 'Rain'; icon = '🌧️'; }
+            else if (code >= 71 && code <= 77) { desc = 'Snow'; icon = '❄️'; }
+            else if (code >= 80 && code <= 82) { desc = 'Rain Showers'; icon = '🌦️'; }
+            else if (code >= 95) { desc = 'Thunderstorm'; icon = '⛈️'; }
+
+            const weatherStr = `${temp}° ${desc} · Pune`;
+            const wText = document.getElementById('weather-text');
+            const wIcon = document.getElementById('weather-icon');
+            const cwText = document.getElementById('clock-page-weather-text');
+            const cwIcon = document.getElementById('clock-page-weather-icon');
+            if (wText) wText.textContent = weatherStr;
+            if (wIcon) wIcon.textContent = icon;
+            if (cwText) cwText.textContent = weatherStr;
+            if (cwIcon) cwIcon.textContent = icon;
+          }
+        }
       } catch (e) {}
     }
+    fetchLiveWeather();
+    setInterval(fetchLiveWeather, 600000); // 10 min refresh
 
-    function setPlayState(playing) {
-      isPlaying = playing;
-      const playSvg = document.getElementById('play-icon-svg');
-      const playerSvg = document.getElementById('player-play-icon');
-      const lyricsPlaySvg = document.getElementById('lyrics-play-icon');
-      const cardEq = document.getElementById('card-eq');
-      const islandEq = document.getElementById('island-eq');
+    // ─── ITUNES SEARCH API & HD ARTWORK FETCHER ─────────────────
 
-      const iconPath = playing 
-        ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' 
-        : '<path d="M8 5v14l11-7z"/>';
+    async function fetchItunesMetadata(artist, track) {
+      try {
+        const cleanTrack = track.replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/\s*-\s*.*$/, '').trim();
+        const cleanArtist = artist.replace(/\s*,.*$/, '').replace(/\s*feat\..*$/i, '').trim();
+        const term = encodeURIComponent(`${cleanArtist} ${cleanTrack}`);
+        const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=1`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.results && data.results.length > 0) {
+            const song = data.results[0];
+            const hdArtwork = song.artworkUrl100 ? song.artworkUrl100.replace('100x100bb.jpg', '600x600bb.jpg') : null;
+            return {
+              artwork: hdArtwork,
+              previewUrl: song.previewUrl,
+              duration: Math.round(song.trackTimeMillis / 1000)
+            };
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
 
-      if (playSvg) playSvg.innerHTML = iconPath;
-      if (playerSvg) playerSvg.innerHTML = iconPath;
-      if (lyricsPlaySvg) lyricsPlaySvg.innerHTML = iconPath;
+    // ─── LRCLIB API & SYNCED LYRICS FETCHER ─────────────────────
 
-      if (playing) {
-        if (cardEq) cardEq.classList.remove('eq-paused');
-        if (islandEq) islandEq.classList.remove('eq-paused');
-      } else {
-        if (cardEq) cardEq.classList.add('eq-paused');
-        if (islandEq) islandEq.classList.add('eq-paused');
+    function parseLrc(lrcText) {
+      if (!lrcText) return [];
+      const lines = lrcText.split('\n');
+      const result = [];
+      for (const line of lines) {
+        const match = line.match(/\[(\d{2}):(\d{2}(?:\.\d+)?)\](.*)/);
+        if (match) {
+          const minutes = parseInt(match[1], 10);
+          const seconds = parseFloat(match[2]);
+          const text = match[3].trim();
+          const timeSec = minutes * 60 + seconds;
+          if (text) {
+            result.push({ time: Math.round(timeSec * 100) / 100, text });
+          }
+        }
       }
+      return result.sort((a, b) => a.time - b.time);
     }
-
-    async function skipNext() {
-      showToast('⏭ Next track on Spotify');
-      try {
-        await fetch(agentUrl('/api/media/next'), { method: 'POST' });
-      } catch (e) {}
-    }
-
-    async function skipPrev() {
-      showToast('⏮ Previous track on Spotify');
-      try {
-        await fetch(agentUrl('/api/media/prev'), { method: 'POST' });
-      } catch (e) {}
-    }
-
-    function seekAudio(event) {
-      if (!trackDuration) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      const clickX = event.clientX - rect.left;
-      const pct = Math.max(0, Math.min(1, clickX / rect.width));
-      const targetSec = Math.round(pct * trackDuration);
-      seekToSeconds(targetSec);
-    }
-
-    function seekToSeconds(targetSec) {
-      if (!trackDuration) return;
-      trackPosition = targetSec;
-      const pct = (targetSec / trackDuration) * 100;
-
-      ['scrubber-fill', 'player-scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.width = pct + '%';
-      });
-
-      updateTimeDisplay(targetSec, trackDuration);
-
-      fetch(agentUrl('/api/media/seek'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ position: targetSec })
-      }).catch(() => {});
-
-      syncLyricsHighlight(targetSec);
-      showToast(`⏩ Seek to ${fmtTime(targetSec)}`);
-    }
-
-    function changeVolume(val) {
-      const level = parseInt(val);
-      ['vol-slider', 'player-vol-slider', 'lyrics-vol-slider'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = level;
-      });
-
-      fetch(agentUrl('/api/media/volume'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ level })
-      }).catch(() => {});
-      fetch(agentUrl('/api/volume'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ level })
-      }).catch(() => {});
-    }
-
-    function updateTimeDisplay(cur, dur) {
-      const elapsedStr = fmtTime(cur);
-      const rem = Math.max(0, dur - cur);
-      const remStr = `-${fmtTime(rem)}`;
-
-      // Update labels across all 3 player instances
-      ['time-elapsed', 'player-time-elapsed', 'lyrics-time-elapsed'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = elapsedStr;
-      });
-      ['time-remaining', 'player-time-remaining', 'lyrics-time-remaining'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = remStr;
-      });
-    }
-
-    function fmtTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = String(Math.floor(sec % 60)).padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    // ─── REAL-TIME LYRICS FETCHER & SYNC ───────────────────────
 
     let loadedLyricsKey = '';
-    function ensureLyricsLoaded(artist, track) {
+    async function ensureLyricsLoaded(artist, track, duration) {
       const box = document.getElementById('lyrics-scroll-box');
       if (!track || track === 'Nothing playing') {
-        box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Play a song on Spotify to view live synced lyrics</div>';
+        box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Play a song to view live synced lyrics</div>';
         return;
       }
 
       const key = `${artist}:::${track}`;
       if (loadedLyricsKey === key && parsedLyrics.length > 0) return;
       
-      box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Finding lyrics for ' + track + '...</div>';
+      box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Fetching synced lyrics from LRCLIB...</div>';
 
-      fetch(`/api/lyrics?artist=${encodeURIComponent(artist)}&track=${encodeURIComponent(track)}`)
-        .then(async res => {
-          if (res.ok) {
-            const data = await res.json();
-            loadedLyricsKey = key;
-            parsedLyrics = data.lines || [];
-            isSyncedLyrics = data.synced;
-            renderLyrics(parsedLyrics);
-            syncLyricsHighlight(trackPosition);
-          } else {
-            box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Instrumental or no lyrics found</div>';
+      const cleanTrack = track.replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/\s*-\s*.*$/, '').trim();
+      const cleanArtist = artist.replace(/\s*,.*$/, '').replace(/\s*feat\..*$/i, '').trim();
+
+      // Priority 1: Direct LRCLIB get API
+      try {
+        const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(cleanArtist)}&track_name=${encodeURIComponent(cleanTrack)}${duration ? '&duration=' + Math.round(duration) : ''}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.syncedLyrics) {
+            applyLyrics(key, parseLrc(data.syncedLyrics), true, 'LRCLIB Synced');
+            return;
           }
-        })
-        .catch(() => {
-          box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Could not load lyrics</div>';
-        });
+        }
+      } catch (e) {}
+
+      // Priority 2: LRCLIB general search API
+      try {
+        const sRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanArtist + ' ' + cleanTrack)}`);
+        if (sRes.ok) {
+          const results = await sRes.json();
+          if (Array.isArray(results) && results.length > 0) {
+            for (const item of results) {
+              if (item.syncedLyrics) {
+                applyLyrics(key, parseLrc(item.syncedLyrics), true, 'LRCLIB Synced');
+                return;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Priority 3: Built-in Track Library Fallback
+      const matchInLib = TRACK_LIBRARY.find(t => t.title.toLowerCase() === track.toLowerCase());
+      if (matchInLib && matchInLib.fallbackLrc) {
+        applyLyrics(key, parseLrc(matchInLib.fallbackLrc), true, 'Cached LRC');
+        return;
+      }
+
+      // Priority 4: Local Mac Agent proxy
+      try {
+        const proxyRes = await fetch(agentUrl(`/api/lyrics?artist=${encodeURIComponent(artist)}&track=${encodeURIComponent(track)}`));
+        if (proxyRes.ok) {
+          const pData = await proxyRes.json();
+          if (pData.lines && pData.lines.length > 0) {
+            applyLyrics(key, pData.lines, pData.synced, 'Agent Lyrics');
+            return;
+          }
+        }
+      } catch (e) {}
+
+      box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Instrumental or lyrics not available on LRCLIB</div>';
+    }
+
+    function applyLyrics(key, lines, synced, sourceName) {
+      loadedLyricsKey = key;
+      parsedLyrics = lines;
+      isSyncedLyrics = synced;
+      const badge = document.getElementById('lyrics-source-badge');
+      if (badge) badge.textContent = sourceName || 'LRCLIB';
+      renderLyrics(parsedLyrics);
+      syncLyricsHighlight(trackPosition);
     }
 
     function renderLyrics(lines) {
       const box = document.getElementById('lyrics-scroll-box');
       box.innerHTML = '';
-
       lines.forEach((line, index) => {
         const el = document.createElement('div');
         el.className = 'lyric-line';
@@ -2181,7 +2350,6 @@
 
     function syncLyricsHighlight(sec) {
       if (!parsedLyrics.length) return;
-
       let activeIndex = -1;
       for (let i = 0; i < parsedLyrics.length; i++) {
         if (sec >= parsedLyrics[i].time) {
@@ -2205,23 +2373,235 @@
       }
     }
 
-    // Smooth 1-second interpolation while Spotify is playing
-    setInterval(() => {
-      if (isPlaying && trackDuration > 0 && trackPosition < trackDuration) {
-        trackPosition += 1;
-        const pct = (trackPosition / trackDuration) * 100;
-        ['scrubber-fill', 'player-scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+    // ─── FULLY FUNCTIONAL MEDIA ENGINE ──────────────────────────
+
+    async function loadTrack(trackObj, autoPlay = false) {
+      currentTrackName = trackObj.title;
+      currentArtistName = trackObj.artist;
+      currentAlbumName = trackObj.album || trackObj.title;
+      trackDuration = trackObj.duration || 99;
+      trackPosition = 0;
+
+      // Update text in Island, StandBy, Lyrics
+      document.getElementById('island-song').textContent = currentTrackName;
+      document.getElementById('track-name').textContent = currentTrackName;
+      document.getElementById('track-artist').textContent = `${currentArtistName} — ${currentAlbumName}`;
+      document.getElementById('card-album-tag').textContent = currentAlbumName.toUpperCase();
+      document.getElementById('lyrics-song-title').textContent = currentTrackName;
+      document.getElementById('lyrics-song-artist').textContent = `${currentArtistName} — ${currentAlbumName}`;
+
+      updateTimeDisplay(0, trackDuration);
+      ['scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = '0%';
+      });
+
+      // 1. Fetch iTunes HD Artwork & 30s Audio Preview
+      fetchItunesMetadata(currentArtistName, currentTrackName).then(meta => {
+        if (meta) {
+          if (meta.artwork) {
+            document.getElementById('music-cover-img').src = meta.artwork;
+            document.getElementById('island-cover-img').src = meta.artwork;
+            document.getElementById('lyrics-art-img').src = meta.artwork;
+          }
+          if (meta.previewUrl) {
+            localAudio.src = meta.previewUrl;
+            localAudio.volume = currentVolume / 100;
+          }
+          if (meta.duration) {
+            trackDuration = meta.duration;
+            updateTimeDisplay(0, trackDuration);
+          }
+        }
+      });
+
+      // 2. Fetch Synced Lyrics from LRCLIB
+      ensureLyricsLoaded(currentArtistName, currentTrackName, trackDuration);
+
+      if (autoPlay) {
+        setPlayState(true);
+        try { localAudio.play(); } catch (e) {}
+      }
+    }
+
+    async function togglePlayPause(forceState) {
+      hapticFeedback(25);
+      const nextState = forceState !== undefined ? forceState : !isPlaying;
+      setPlayState(nextState);
+
+      showToast(nextState ? `▶️ Playing ${currentTrackName}` : '⏸️ Paused');
+
+      if (nextState) {
+        if (localAudio.src) {
+          try { localAudio.play(); } catch (e) {}
+        }
+      } else {
+        try { localAudio.pause(); } catch (e) {}
+      }
+
+      try {
+        await fetch(agentUrl('/api/media/playpause'), { method: 'POST' });
+      } catch (e) {}
+    }
+
+    function setPlayState(playing) {
+      isPlaying = playing;
+      const playSvg = document.getElementById('play-icon-svg');
+      const lyricsPlaySvg = document.getElementById('lyrics-play-icon');
+      const cardEq = document.getElementById('card-eq');
+      const islandEq = document.getElementById('island-eq');
+      const lyricsEq = document.getElementById('lyrics-eq');
+
+      const iconPath = playing 
+        ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' 
+        : '<path d="M8 5v14l11-7z"/>';
+
+      if (playSvg) playSvg.innerHTML = iconPath;
+      if (lyricsPlaySvg) lyricsPlaySvg.innerHTML = iconPath;
+
+      if (playing) {
+        if (cardEq) cardEq.classList.remove('eq-paused');
+        if (islandEq) islandEq.classList.remove('eq-paused');
+        if (lyricsEq) lyricsEq.classList.remove('eq-paused');
+      } else {
+        if (cardEq) cardEq.classList.add('eq-paused');
+        if (islandEq) islandEq.classList.add('eq-paused');
+        if (lyricsEq) lyricsEq.classList.add('eq-paused');
+      }
+    }
+
+    async function skipNext() {
+      hapticFeedback(22);
+      showToast('⏭ Next track');
+      try {
+        await fetch(agentUrl('/api/media/next'), { method: 'POST' });
+      } catch (e) {}
+      currentTrackIndex = (currentTrackIndex + 1) % TRACK_LIBRARY.length;
+      loadTrack(TRACK_LIBRARY[currentTrackIndex], isPlaying);
+    }
+
+    async function skipPrev() {
+      hapticFeedback(22);
+      showToast('⏮ Previous track');
+      try {
+        await fetch(agentUrl('/api/media/prev'), { method: 'POST' });
+      } catch (e) {}
+      currentTrackIndex = (currentTrackIndex - 1 + TRACK_LIBRARY.length) % TRACK_LIBRARY.length;
+      loadTrack(TRACK_LIBRARY[currentTrackIndex], isPlaying);
+    }
+
+    function seekAudio(event) {
+      if (!trackDuration) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      const targetSec = Math.round(pct * trackDuration);
+      seekToSeconds(targetSec);
+    }
+
+    function seekToSeconds(targetSec) {
+      if (!trackDuration) return;
+      hapticFeedback(15);
+      trackPosition = targetSec;
+      const pct = (targetSec / trackDuration) * 100;
+
+      ['scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = pct + '%';
+      });
+
+      updateTimeDisplay(targetSec, trackDuration);
+
+      if (localAudio.src && !isNaN(localAudio.duration)) {
+        localAudio.currentTime = Math.min(targetSec, localAudio.duration);
+      }
+
+      fetch(agentUrl('/api/media/seek'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position: targetSec })
+      }).catch(() => {});
+
+      syncLyricsHighlight(targetSec);
+    }
+
+    function changeVolume(val) {
+      const level = parseInt(val);
+      currentVolume = level;
+      const slider = document.getElementById('lyrics-vol-slider');
+      if (slider) slider.value = level;
+      if (localAudio) localAudio.volume = level / 100;
+
+      fetch(agentUrl('/api/media/volume'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ volume: level })
+      }).catch(() => {});
+    }
+
+    function updateTimeDisplay(pos, dur) {
+      const elapsedStr = fmtTime(pos);
+      const remaining = Math.max(0, dur - pos);
+      const remStr = '-' + fmtTime(remaining);
+
+      const elElapsed = document.getElementById('time-elapsed');
+      const elRemaining = document.getElementById('time-remaining');
+      const lElapsed = document.getElementById('lyrics-time-elapsed');
+      const lRemaining = document.getElementById('lyrics-time-remaining');
+      if (elElapsed) elElapsed.textContent = elapsedStr;
+      if (elRemaining) elRemaining.textContent = remStr;
+      if (lElapsed) lElapsed.textContent = elapsedStr;
+      if (lRemaining) lRemaining.textContent = remStr;
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Audio listener for local preview playback sync
+    localAudio.ontimeupdate = () => {
+      if (isPlaying) {
+        trackPosition = Math.round(localAudio.currentTime);
+        const pct = (localAudio.currentTime / (localAudio.duration || trackDuration)) * 100;
+        ['scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
           const el = document.getElementById(id);
-          if (el) el.style.width = Math.min(100, Math.max(0, pct)) + '%';
+          if (el) el.style.width = Math.min(100, pct) + '%';
         });
         updateTimeDisplay(trackPosition, trackDuration);
-        syncLyricsHighlight(trackPosition);
+        syncLyricsHighlight(localAudio.currentTime);
+      }
+    };
+    localAudio.onended = () => {
+      skipNext();
+    };
+
+    // Smooth second ticker while playing
+    setInterval(() => {
+      if (isPlaying && (!localAudio.src || localAudio.paused)) {
+        if (trackPosition < trackDuration) {
+          trackPosition += 1;
+          const pct = (trackPosition / trackDuration) * 100;
+          ['scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.width = Math.min(100, pct) + '%';
+          });
+          updateTimeDisplay(trackPosition, trackDuration);
+          syncLyricsHighlight(trackPosition);
+        } else {
+          skipNext();
+        }
       }
     }, 1000);
 
-    // ─── APP LAUNCHER & QUICK ACTIONS ──────────────────────────
+    // Initial default track load
+    loadTrack(TRACK_LIBRARY[0], false);
+
+    // ─── MACRO DECK ACTIONS ─────────────────────────────────────
 
     async function launchApp(appId, appName) {
+      hapticFeedback(25);
       showToast(`🚀 Opening ${appName}...`);
       try {
         const res = await fetch(agentUrl('/api/launch'), {
@@ -2240,6 +2620,7 @@
     }
 
     async function executeAction(action) {
+      hapticFeedback(30);
       if (action === 'lock') {
         showToast('🔒 Display sleeping / Locked');
         fetch(agentUrl('/api/lock'), { method: 'POST' });
@@ -2247,14 +2628,19 @@
         showToast('✂️ Crosshair activated — select area on Mac');
         fetch(agentUrl('/api/snip'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'interactive' }) });
       } else if (action === 'mute') {
-        const res = await fetch(agentUrl('/api/mute/toggle'), { method: 'POST' }).then(r => r.json());
-        const isMuted = res.muted;
-        document.getElementById('mute-pill-icon').textContent = isMuted ? '🔇' : '🔊';
-        document.getElementById('mute-pill-badge').textContent = isMuted ? 'Muted' : 'Sound on';
-        document.getElementById('mute-pill-badge').className = 'pill-badge ' + (isMuted ? 'badge-red' : 'badge-green');
-        showToast(isMuted ? '🔇 Mac Muted' : '🔊 Mac Unmuted');
+        try {
+          const res = await fetch(agentUrl('/api/mute/toggle'), { method: 'POST' }).then(r => r.json());
+          const isMuted = res.muted;
+          document.getElementById('mute-pill-icon').textContent = isMuted ? '🔇' : '🔊';
+          document.getElementById('mute-pill-badge').textContent = isMuted ? 'Muted' : 'Sound on';
+          document.getElementById('mute-pill-badge').className = 'pill-badge ' + (isMuted ? 'badge-red' : 'badge-green');
+          showToast(isMuted ? '🔇 Mac Muted' : '🔊 Mac Unmuted');
+        } catch (e) {
+          changeVolume(0);
+          showToast('🔇 Audio Muted');
+        }
       } else if (action === 'desktop') {
-        showToast('🖥️ Toggling Mission Control / Desktop');
+        showToast('🖥️ Mission Control activated');
         fetch(agentUrl('/api/desktop'), { method: 'POST' });
       }
     }
@@ -2269,6 +2655,7 @@
     }
 
     // ─── NATIVE ANDROID BRIDGE & HAPTICS ────────────────────────
+
     function hapticFeedback(ms = 18) {
       try {
         if (window.SyncBoardNative && typeof window.SyncBoardNative.vibrate === 'function') {
@@ -2301,7 +2688,7 @@
     };
 
     window.onMacScanFailed = function() {
-      showToast('⚠️ No Mac found. Please ensure server is running or check Wi-Fi.');
+      showToast('⚠️ No Mac found. Please check Wi-Fi or USB connection.');
     };
 
     function updateNativeBattery() {
@@ -2310,14 +2697,18 @@
           const lvl = window.SyncBoardNative.getBatteryLevel();
           const isChg = window.SyncBoardNative.isCharging();
           const battPill = document.getElementById('standby-batt-pill');
-          if (battPill && lvl > 0) {
-            battPill.textContent = (isChg ? '⚡ ' : '🔋 ') + lvl + '%';
+          const clockBatt = document.getElementById('clock-page-batt');
+          if (lvl > 0) {
+            const battStr = (isChg ? '⚡ ' : '🔋 ') + lvl + '%';
+            if (battPill) battPill.textContent = battStr;
+            if (clockBatt) clockBatt.textContent = battStr;
           }
         }
       } catch(e) {}
     }
 
-    // ─── MAC AGENT URL RESOLUTION (LOCAL, NATIVE OR VERCEL) ──────
+    // ─── AGENT URL RESOLUTION & WEBSOCKET SYNC ──────────────────
+
     const IS_LOCAL_SERVER = (['127.0.0.1', 'localhost'].includes(location.hostname) || location.port === '3000') && location.protocol !== 'file:';
 
     function getAgentBase() {
@@ -2412,6 +2803,7 @@
     }
 
     // ─── PROCESS MONITOR RENDERING ──────────────────────────────
+
     let cachedStats = null;
     function setProcSort(mode) {
       procSortMode = mode;
@@ -2450,6 +2842,7 @@
     }
 
     // ─── WAVEFORM CHART PAINTER ─────────────────────────────────
+
     function drawWaveform(canvasId, data, strokeColor, fillColor) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
@@ -2477,7 +2870,6 @@
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // Soft fill gradient
       ctx.lineTo(w, h);
       ctx.lineTo(0, h);
       ctx.closePath();
@@ -2510,7 +2902,7 @@
     });
     requestWakeLock();
 
-    // ─── WEBSOCKET SYNC ─────────────────────────────────────────
+    // ─── WEBSOCKET SYNC WITH MAC AGENT ──────────────────────────
 
     function initWebSocket() {
       try {
@@ -2519,6 +2911,14 @@
         setTimeout(initWebSocket, 3000);
         return;
       }
+
+      ws.onopen = () => {
+        const hostEl = document.getElementById('standby-host');
+        if (hostEl) hostEl.textContent = 'Mac Connected';
+        const dot = document.querySelector('.hero-meta-row span');
+        if (dot) dot.style.color = '#22c55e';
+        showToast('🟢 Connected to Mac Companion');
+      };
 
       ws.onmessage = (event) => {
         try {
@@ -2530,14 +2930,12 @@
             if (s) {
               cachedStats = s;
 
-              // Standby bottom cards
               document.getElementById('mini-cpu-val').textContent = s.cpu_pct + '%';
               document.getElementById('mini-ram-val').textContent = s.ram_used_gb + ' GB';
               document.getElementById('mini-ram-pct').textContent = Math.round(s.ram_pct) + '%';
               document.getElementById('mini-net-val').textContent = (s.net_in_kb || 55) + ' KB/s';
               document.getElementById('mini-net-sub').textContent = `↓ ${s.net_in_kb || 55} KB/s · ${s.ping_ms || 23} ms`;
 
-              // Performance Page
               document.getElementById('perf-cpu-val').textContent = s.cpu_pct + '%';
               document.getElementById('perf-uptime').textContent = s.uptime_str || 'Up 2 h 40 min';
               document.getElementById('mem-ram-label').textContent = `${s.ram_used_gb} / ${s.ram_total_gb} GB`;
@@ -2547,12 +2945,10 @@
               document.getElementById('perf-net-speed').textContent = `↓ ${s.net_in_kb || 55} KB/s`;
               document.getElementById('perf-net-out').textContent = `↑ ${s.net_out_kb || 12} KB/s`;
 
-              // Processes Page
               document.getElementById('proc-total-cpu').textContent = s.cpu_pct + '%';
-              document.getElementById('proc-total-count').textContent = s.total_procs || 480;
+              document.getElementById('proc-total-count').textContent = s.total_procs || 488;
               renderProcesses(s);
 
-              // Update Chart history queues
               cpuHistory.push(s.cpu_pct);
               if (cpuHistory.length > 14) cpuHistory.shift();
               gpuHistory.push(s.gpu_pct || 0);
@@ -2561,97 +2957,67 @@
               if (netInHistory.length > 14) netInHistory.shift();
               renderCharts();
 
-              // Battery & Host
               if (s.batt_pct !== null) {
                 const battStr = `🔋 ${s.batt_pct}%`;
                 document.getElementById('standby-batt-pill').textContent = battStr;
                 const clockBatt = document.getElementById('clock-page-batt');
                 if (clockBatt) clockBatt.textContent = battStr;
               }
-              if (s.net_ip) {
-                localIp = s.net_ip;
-                document.getElementById('wifi-url-text').textContent = `http://${s.net_ip}:3000`;
-                document.getElementById('iphone-url-text').textContent = `http://${s.net_ip}:3000`;
-              }
             }
           }
 
-          // Weather
-          if (type === 'init' || type === 'weather') {
-            const w = type === 'init' ? payload.weather : payload;
-            if (w) {
-              const str = `${w.temp}° ${w.condition} · ${w.city}`;
-              document.getElementById('weather-text').textContent = str;
-              const clkWeather = document.getElementById('clock-page-weather-text');
-              if (clkWeather) clkWeather.textContent = str;
-            }
-          }
-
-          // Spotify / Media Status
+          // Spotify / Media Status from Mac
           if (type === 'init' || type === 'media') {
             const m = type === 'init' ? payload.media : payload;
-            if (m) {
+            if (m && m.title && m.title !== 'Nothing playing') {
               currentMediaSource = m.source || 'Spotify';
-              const title = m.title || 'Nothing playing';
-              const artist = m.artist || (title === 'Nothing playing' ? 'Press ▶ to resume' : '');
+              const title = m.title;
+              const artist = m.artist || '';
               const albumStr = `${artist}${m.album ? ' — ' + m.album : ''}`;
 
               const trackChanged = title !== currentTrackName || artist !== currentArtistName;
               currentTrackName = title;
               currentArtistName = artist;
+              currentAlbumName = m.album || '';
 
-              // Top Island
               document.getElementById('island-song').textContent = title;
               document.getElementById('island-source').textContent = currentMediaSource;
 
-              // Standby Music Card
-              document.getElementById('card-album-tag').textContent = m.album || 'MEDIA';
+              document.getElementById('card-album-tag').textContent = (m.album || 'MEDIA').toUpperCase();
               document.getElementById('track-name').textContent = title;
               document.getElementById('track-artist').textContent = albumStr;
-              document.getElementById('track-tag').textContent = currentMediaSource.toUpperCase() + ' • TAP FOR PLAYER';
+              document.getElementById('track-tag').textContent = currentMediaSource.toUpperCase() + ' • TAP FOR LYRICS';
               document.getElementById('provider-name').textContent = currentMediaSource;
 
-              // Synced Lyrics Page (Page 2)
               document.getElementById('lyrics-song-title').textContent = title;
               document.getElementById('lyrics-song-artist').textContent = albumStr;
               document.getElementById('lyrics-provider-name').textContent = currentMediaSource;
 
-              // Artwork Sync
-              const artSrc = m.artUrl || DEFAULT_ART;
-              document.getElementById('music-cover-img').src = artSrc;
-              document.getElementById('island-cover-img').src = artSrc;
-              document.getElementById('lyrics-art-img').src = artSrc;
+              if (m.artUrl) {
+                document.getElementById('music-cover-img').src = m.artUrl;
+                document.getElementById('island-cover-img').src = m.artUrl;
+                document.getElementById('lyrics-art-img').src = m.artUrl;
+              }
 
-              // Sync playback state, position, duration
-              trackDuration = m.duration || 0;
+              trackDuration = m.duration || trackDuration;
               trackPosition = m.position || 0;
               setPlayState(Boolean(m.playing));
 
               const pct = trackDuration > 0 ? (trackPosition / trackDuration) * 100 : 0;
-              ['scrubber-fill', 'player-scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+              ['scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.style.width = Math.min(100, Math.max(0, pct)) + '%';
               });
               updateTimeDisplay(trackPosition, trackDuration);
 
               if (trackChanged) {
-                parsedLyrics = [];
-                currentActiveLyricIndex = -1;
-                ensureLyricsLoaded(artist, title);
+                ensureLyricsLoaded(artist, title, trackDuration);
               } else {
                 syncLyricsHighlight(trackPosition);
               }
             }
           }
         } catch (e) {}
-      };
-
-      ws.onopen = () => {
-        const hostEl = document.getElementById('standby-host');
-        if (hostEl) hostEl.textContent = 'Mac Connected';
-        const dot = document.querySelector('.hero-meta-row span');
-        if (dot) dot.style.color = '#22c55e';
-        showToast('🟢 Connected to Mac Companion');
       };
 
       ws.onclose = () => {
@@ -2664,7 +3030,6 @@
     }
 
     initWebSocket();
-    ensureLyricsLoaded('', 'Nothing playing');
     window.addEventListener('resize', renderCharts);
   </script>
 </body>

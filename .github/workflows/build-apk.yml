@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p build-artifacts
           cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard-v2.0.1.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard-v2.0.2.apk
           ls -la build-artifacts/
 
       - name: Upload APK Artifact
@@ -43,26 +43,23 @@ jobs:
           name: SyncBoard-apk
           path: build-artifacts/SyncBoard.apk
 
-      - name: Create or Update GitHub Release v2.0.1
+      - name: Create or Update GitHub Release v2.0.2
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         with:
-          tag_name: v2.0.1
-          name: "SyncBoard Desk Companion v2.0.1 (Crash-Proof Release)"
+          tag_name: v2.0.2
+          name: "SyncBoard Desk Companion v2.0.2 (Apple Music & Dynamic Island UI)"
           body: |
-            ### 📱 SyncBoard Desk Companion v2.0.1 (Crash-Proof Release)
+            ### 📱 SyncBoard Desk Companion v2.0.2
 
-            **Fixes in this update:**
-            - **Fixed "App has a bug" crash on launch**:
-              - Corrected `@color/syncboard_bg` window background resource inflation.
-              - Replaced `registerReceiver` battery call with safe `BatteryManager.getIntProperty`.
-              - Replaced `WifiManager` location permission requirement with permission-free `NetworkInterface`.
-              - Removed unused external Material view inflaters to eliminate theme collision.
-              - Implemented crash-proof `AspectRatioLayout` with safe `onMeasure` letterboxing.
-            - **Embedded Local Web UI**: Launches instantly offline — zero blank screen.
-            - **Fixed 16:9 Landscape Aspect Ratio**: Perfectly centered and letterboxed.
-            - **24/7 Desk Dock Mode**: Prevents screen sleep, immersive sticky fullscreen.
-            - **Full Mac Controls & Sync**: Live Spotify playback controls, synced lyrics, hardware CPU/GPU/RAM stats, process monitor, macro deck.
+            **Highlights & New Features:**
+            - **Apple Music Synced Lyrics**: Direct client-side integration with **LRCLIB** for millisecond-accurate synchronized lyrics.
+            - **iTunes Search API**: Ultra-sharp HD 600x600 album artwork and real 30s AAC audio previews.
+            - **Open-Meteo Weather**: Live weather without API keys (temperature, condition icons).
+            - **Functional Controls Everywhere**: Play, pause, seek, volume, and next/prev work both in standalone mode and with live macOS Spotify/MediaRemote sync.
+            - **Border-Beam & Thinking-Orb**: Silky animated border beam light travel and breathing ambient orbs in pure CSS.
+            - **Emil Kowalski Motion Guidance**: Spring physics transitions (`cubic-bezier(0.16, 1, 0.3, 1)`) and tactile haptic feedback.
+            - **Perfect Alignment Across All 8 Pages**: Symmetrical cards, centered viewports, zero stretching.
           files: |
             build-artifacts/SyncBoard.apk
-            build-artifacts/SyncBoard-v2.0.1.apk
+            build-artifacts/SyncBoard-v2.0.2.apk
