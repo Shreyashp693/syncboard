@@ -130,6 +130,7 @@ app.get('/api/init', async (req, res) => {
 });
 
 app.get('/api/stats', (req, res) => res.json(stats.getStats()));
+app.get('/api/state', (req, res) => res.json({ ok: true, stats: stats.getStats(), media: media.getMedia() }));
 app.get('/api/media', (req, res) => res.json(media.getMedia()));
 app.get('/api/weather', (req, res) => res.json(weather.getWeather()));
 

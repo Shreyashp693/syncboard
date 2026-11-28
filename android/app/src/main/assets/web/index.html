@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f6f3eb">
+  <link rel="manifest" href="/manifest.json">
+  <title>SyncBoard — Desk Companion</title>
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       WHITE / CREME / BLACK LUXURY THEME TOKENS
+    ═══════════════════════════════════════════════════════════ */
+    :root {
+      --bg-creme: #f5f2ea;
+      --bg-creme-warm: #eee8dc;
+      --card-black: #111317;
+      --card-black-surface: #181a20;
+      --card-border: rgba(255, 255, 255, 0.12);
+      --card-border-subtle: rgba(255, 255, 255, 0.07);
+      
+      --text-dark: #121316;
+      --text-dark-muted: #6a6e7a;
+      --text-light: #f3f5f9;
+      --text-light-muted: #9aa0b0;
+      
+      --accent-teal: #2dd4bf;
+      --spotify-green: #1db954;
+      --accent-blue: #60a5fa;
+      --accent-purple: #c084fc;
+      --accent-coral: #f87171;
+      --accent-amber: #fbbf24;
+      
+      --blur: blur(24px);
+      --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 18% 18%, #ffffff 0%, #f7f4eb 48%, #eae4d5 100%);
+      color: var(--text-dark);
+      font-family: var(--font-family);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Ambient Warm Diffused Glow */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.38;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-1 { width: 500px; height: 500px; top: -140px; left: -120px; background: #fff5e4; }
+    .glow-2 { width: 520px; height: 520px; bottom: -130px; right: -120px; background: #e5ded0; }
+
+    /* Top Floating Dynamic Island (Matte Black on Creme) */
+    .top-island-wrap {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .dynamic-island {
+      pointer-events: auto;
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 30px;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .dynamic-island:hover {
+      background: #1b1e25;
+      transform: scale(1.02);
+    }
+    .island-cover {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .equalizer-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 12px;
+    }
+    .eq-bar {
+      width: 2.5px;
+      background: var(--spotify-green);
+      border-radius: 1px;
+      animation: eqBounce 0.9s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(1) { height: 35%; animation-delay: 0.1s; }
+    .eq-bar:nth-child(2) { height: 85%; animation-delay: 0.3s; }
+    .eq-bar:nth-child(3) { height: 55%; animation-delay: 0.2s; }
+    .eq-bar:nth-child(4) { height: 100%; animation-delay: 0.4s; }
+    @keyframes eqBounce {
+      0% { height: 25%; }
+      100% { height: 100%; }
+    }
+    .eq-paused .eq-bar {
+      animation: none !important;
+      height: 30% !important;
+    }
+
+    /* Viewport Carousel for Horizontal Pages */
+    #dashboard-viewport {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 10;
+    }
+    .dash-page {
+      min-width: 100vw;
+      width: 100vw;
+      height: 100%;
+      padding: 50px 24px 62px 24px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 0: STANDBY OVERVIEW (MATCHES USER IMAGE 1 & 3)
+    ═══════════════════════════════════════════════════════════ */
+    .standby-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      height: 100%;
+      max-height: 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .standby-top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+    .hero-clock-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 10px;
+    }
+    .hero-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark-muted);
+      margin-bottom: 4px;
+    }
+    .hero-date {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--text-dark-muted);
+      letter-spacing: -0.3px;
+      margin-bottom: 2px;
+    }
+    .hero-time-row {
+      display: flex;
+      align-items: baseline;
+      line-height: 0.95;
+      margin-bottom: 12px;
+    }
+    .hero-time {
+      font-size: 96px;
+      font-weight: 700;
+      letter-spacing: -4.5px;
+      color: var(--text-dark);
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-time-sec {
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--accent-teal);
+      margin-left: 6px;
+      letter-spacing: -0.5px;
+    }
+    .hero-weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      width: fit-content;
+      padding: 7px 16px;
+      border-radius: 30px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s ease;
+    }
+    .hero-weather-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Music Card (Matte Black on Creme) */
+    .music-card {
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 26px;
+      padding: 20px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      color: var(--text-light);
+      position: relative;
+    }
+    .music-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .album-header-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+    .music-provider-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--spotify-green);
+      cursor: pointer;
+    }
+    .music-body {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .album-art-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+    .album-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .track-details {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .track-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-light-muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+    .track-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      font-size: 13.5px;
+      color: var(--text-light-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* Scrubber Track */
+    .scrubber-wrap {
+      margin-bottom: 8px;
+    }
+    .scrubber-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+    .scrubber-fill {
+      height: 100%;
+      background: #e2e8f0;
+      border-radius: 3px;
+      width: 8%;
+      position: relative;
+    }
+    .scrubber-thumb {
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      right: -6px;
+      top: -3.5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      display: none;
+    }
+    .scrubber-wrap:hover .scrubber-thumb { display: block; }
+    .scrubber-wrap:hover .scrubber-fill { background: var(--spotify-green); }
+    .scrubber-timestamps {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-light-muted);
+      font-weight: 600;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Media Controls */
+    .media-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 10px;
+    }
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      padding: 6px;
+    }
+    .ctrl-btn:hover { color: #fff; transform: scale(1.12); }
+    .ctrl-btn:active { transform: scale(0.9); }
+    .play-btn-main {
+      width: 44px;
+      height: 44px;
+      background: #ffffff;
+      color: #111216;
+      border-radius: 50%;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.35);
+    }
+    .play-btn-main:hover { background: #f8fafc; color: #000; transform: scale(1.08); }
+
+    /* Volume Slider */
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vol-icon { color: var(--text-light-muted); font-size: 13px; }
+    .vol-slider-custom {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    .vol-slider-custom::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    /* Bottom 4 Mini Stats Cards (Image 3) */
+    .standby-bottom-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .mini-stat-card {
+      background: var(--card-black);
+      border: 1px solid var(--card-border-subtle);
+      border-radius: 16px;
+      padding: 10px 14px;
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mini-stat-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+    .mini-stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .mini-stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin: 2px 0;
+      letter-spacing: -0.5px;
+    }
+    .mini-stat-sub {
+      font-size: 11px;
+      color: var(--text-light-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 1: DEDICATED FULLSCREEN TIME / CLOCK SINGLE PAGE
+    ═══════════════════════════════════════════════════════════ */
+    .clock-single-container {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .clock-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .clock-meta-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark-muted);
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.06);
+      padding: 5px 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .clock-massive-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      line-height: 0.9;
+      margin: 8px 0;
+    }
+    .clock-massive-digits {
+      font-size: 168px;
+      font-weight: 800;
+      letter-spacing: -8px;
+      color: var(--text-dark);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 8px 24px rgba(0,0,0,0.04);
+    }
+    .clock-superscript-sec {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--accent-teal);
+      margin-left: 10px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+    .clock-bottom-date-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .clock-date-big {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.4px;
+    }
+    .clock-weather-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #334155;
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.08);
+      padding: 8px 18px;
+      border-radius: 30px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      cursor: pointer;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 2: ONLY MUSIC + SYNCED LYRICS PAGE (EXACT REFERENCE)
+    ═══════════════════════════════════════════════════════════ */
+    .lyrics-container {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 390px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .lyrics-left-card {
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 26px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--text-light);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.24);
+    }
+    .lyrics-top-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .lyrics-art-big {
+      width: 82px;
+      height: 82px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .lyrics-art-big img { width: 100%; height: 100%; object-fit: cover; }
+    .lyrics-track-info {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+    .lyrics-provider-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--spotify-green);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lyrics-track-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.3px;
+    }
+    .lyrics-track-artist {
+      font-size: 13.5px;
+      color: var(--text-light-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lyrics-stage-clean {
+      height: 100%;
+      max-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .lyrics-scroll-box {
+      flex: 1;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 40px 10px 40px 0;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+    }
+    .lyrics-scroll-box::-webkit-scrollbar { width: 0px; }
+    .lyric-line {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: rgba(18, 19, 22, 0.32);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 4px 0;
+      transform-origin: left center;
+    }
+    .lyric-line:hover { color: rgba(18, 19, 22, 0.65); }
+    .lyric-line.active {
+      color: #121316;
+      font-size: 24px;
+      font-weight: 800;
+      transform: scale(1.02);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 4: MACRO DECK (MATCHES IMAGE 2)
+    ═══════════════════════════════════════════════════════════ */
+    .deck-container {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 400px;
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .app-hub-box {
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 28px;
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 14px 10px;
+      align-items: center;
+      justify-items: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+    }
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      width: 100%;
+    }
+    .app-item:hover { transform: translateY(-3px) scale(1.06); }
+    .app-item:active { transform: scale(0.92); }
+    .app-icon-frame {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      transition: all 0.2s;
+    }
+    .app-item:hover .app-icon-frame {
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .app-svg { width: 28px; height: 28px; }
+    .app-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      letter-spacing: -0.2px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 60px;
+    }
+    .pill-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .deck-pill-btn {
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 50px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--text-light);
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      flex: 1;
+    }
+    .deck-pill-btn:hover {
+      background: #1c1e26;
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateX(-3px);
+    }
+    .deck-pill-btn:active { transform: scale(0.97); }
+    .pill-btn-left { display: flex; align-items: center; gap: 12px; }
+    .pill-icon-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #fff;
+    }
+    .pill-label { font-size: 15px; font-weight: 600; color: #f1f5f9; }
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .badge-blue { color: #60a5fa; background: rgba(96, 165, 250, 0.18); }
+    .badge-red { color: #f87171; background: rgba(248, 113, 113, 0.18); }
+    .badge-green { color: #4ade80; background: rgba(74, 222, 128, 0.18); }
+    .badge-teal { color: #2dd4bf; background: rgba(45, 212, 191, 0.18); }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 5: PERFORMANCE & WAVEFORM GRAPHS (IMAGE 5)
+    ═══════════════════════════════════════════════════════════ */
+    .perf-container {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 400px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+    }
+    .perf-card {
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 22px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--text-light);
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    }
+    .perf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .perf-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .perf-sub-chip {
+      font-size: 12px;
+      color: var(--text-light-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .perf-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .perf-val {
+      font-size: 38px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+    .perf-canvas-wrap {
+      width: 100%;
+      height: 46px;
+      margin-top: 4px;
+    }
+    .perf-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Memory Card Specifics */
+    .mem-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mem-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mem-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .mem-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .mem-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 6: PROCESSES MONITOR (IMAGE 6)
+    ═══════════════════════════════════════════════════════════ */
+    .proc-container {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 400px;
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 26px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      color: var(--text-light);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+    }
+    .proc-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .proc-summary {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #f43f5e;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .proc-summary span {
+      color: var(--text-light-muted);
+      font-weight: 500;
+      text-transform: none;
+    }
+    .proc-toggle-group {
+      display: flex;
+      gap: 6px;
+      background: rgba(255,255,255,0.08);
+      padding: 3px;
+      border-radius: 20px;
+    }
+    .proc-toggle-btn {
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #94a3b8;
+      transition: all 0.2s;
+    }
+    .proc-toggle-btn.active {
+      background: #ffffff;
+      color: #000;
+    }
+    .proc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+    }
+    .proc-grid::-webkit-scrollbar { width: 4px; }
+    .proc-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+    .proc-card-row {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .proc-icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .proc-info-box {
+      flex: 1;
+      min-width: 0;
+    }
+    .proc-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .proc-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .proc-val-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-left: 6px;
+    }
+    .proc-bar-bg {
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .proc-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+      border-radius: 2px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 7: ANTIGRAVITY AI QUOTA MONITOR (IMAGE 4)
+    ═══════════════════════════════════════════════════════════ */
+    .ai-quota-container {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 400px;
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 26px;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--text-light);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    }
+    .ai-quota-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ai-logo-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .ai-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.15);
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    .ai-rings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+      margin: 10px 0;
+    }
+    .ai-ring-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 12px 18px;
+    }
+    .ring-svg-wrap {
+      width: 58px;
+      height: 58px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .ring-svg-wrap svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+    .ring-circle-bg {
+      stroke: rgba(255,255,255,0.12);
+      stroke-width: 5;
+      fill: none;
+    }
+    .ring-circle-val {
+      stroke-width: 5;
+      stroke-linecap: round;
+      fill: none;
+      transition: stroke-dashoffset 0.8s ease;
+    }
+    .ring-text-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .ring-label-box h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 2px;
+    }
+    .ring-label-box p {
+      font-size: 12px;
+      color: var(--text-light-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PAGE 8: PAIRING & CONNECTION HUB
+    ═══════════════════════════════════════════════════════════ */
+    .pair-container {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card-black);
+      border: 1px solid var(--card-border);
+      backdrop-filter: var(--blur);
+      border-radius: 28px;
+      padding: 26px 32px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 32px;
+      align-items: center;
+      color: var(--text-light);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .qr-frame {
+      width: 220px;
+      height: 220px;
+      background: #000;
+      border-radius: 20px;
+      border: 2px solid var(--accent-teal);
+      padding: 10px;
+      box-shadow: 0 0 30px rgba(45, 212, 191, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-frame img { width: 100%; height: 100%; border-radius: 12px; }
+    .pair-info h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+    .pair-tabs { display: flex; gap: 10px; margin: 14px 0; }
+    .pair-tab {
+      padding: 7px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    .pair-tab.active {
+      background: rgba(45, 212, 191, 0.18);
+      color: var(--accent-teal);
+      border-color: var(--accent-teal);
+    }
+    .pair-details { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; }
+    .pair-code {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: #38bdf8;
+      font-family: monospace;
+      margin: 4px 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       BOTTOM DOCK NAVIGATION BAR (MATCHES PHONEBOX DOT BAR)
+    ═══════════════════════════════════════════════════════════ */
+    .bottom-dock-nav {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .nav-pill-capsule {
+      pointer-events: auto;
+      background: var(--card-black);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: var(--blur);
+      border-radius: 30px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-dot:hover { background: rgba(255, 255, 255, 0.5); transform: scale(1.3); }
+    .nav-dot.active {
+      width: 24px;
+      height: 7px;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+    .nav-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 4px;
+    }
+    .nav-btn-icon {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+      transition: all 0.15s;
+    }
+    .nav-btn-icon:hover { color: #fff; transform: scale(1.15); }
+
+    /* Toast Notification */
+    #action-toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--card-black);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 999;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+    }
+    #action-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #local-audio { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient background glow -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Top Floating Dynamic Island Pill -->
+  <div class="top-island-wrap">
+    <div class="dynamic-island" onclick="togglePlayPause()">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E" class="island-cover" id="island-cover-img" alt="Album Cover">
+      <span id="island-song">Nothing playing</span>
+      <div class="equalizer-bars eq-paused" id="island-eq">
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+      </div>
+      <span style="color:#64748b; font-size:11px;">•</span>
+      <span id="island-source" style="color:#94a3b8; font-size:12px;">Spotify</span>
+    </div>
+  </div>
+
+  <!-- Viewport Pages Container -->
+  <div id="dashboard-viewport">
+
+    <!-- ════════════ PAGE 0: STANDBY OVERVIEW (IMAGE 1 & 3) ════════════ -->
+    <div class="dash-page">
+      <div class="standby-wrapper">
+        
+        <div class="standby-top-grid">
+          <!-- Left: Meta, Date, Clock, Weather -->
+          <div class="hero-clock-col">
+            <div class="hero-meta-row">
+              <span style="color:#22c55e;">●</span>
+              <span id="standby-host">Vaishnavis-MacBook-Pro</span>
+              <span style="color:#cbd5e1;">·</span>
+              <span>Wi-Fi</span>
+              <span style="color:#cbd5e1;">·</span>
+              <span id="standby-batt-pill">🔋 100%</span>
+            </div>
+            <div class="hero-date" id="live-date">Saturday, 28 November</div>
+            <div class="hero-time-row">
+              <div class="hero-time" id="live-time">15:10</div>
+              <div class="hero-time-sec" id="live-time-sec">49</div>
+            </div>
+            <div class="hero-weather-pill" onclick="switchPage(1)">
+              <span id="weather-icon">☀️</span>
+              <span id="weather-text">32° Clear · Pune</span>
+            </div>
+          </div>
+
+          <!-- Right: Music Card -->
+          <div class="music-card">
+            <div class="music-card-header">
+              <span class="album-header-title" id="card-album-tag">MEDIA</span>
+              <div class="music-provider-badge" onclick="switchPage(2)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                <span id="provider-name">Spotify</span>
+                <div class="equalizer-bars eq-paused" id="card-eq">
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="music-body">
+              <div class="album-art-wrap" onclick="switchPage(2)">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E" class="album-art-img" id="music-cover-img" alt="Album Cover">
+              </div>
+              <div class="track-details" onclick="switchPage(2)">
+                <div class="track-tag" id="track-tag">SPOTIFY • TAP FOR PLAYER</div>
+                <div class="track-title" id="track-name">Nothing playing</div>
+                <div class="track-artist" id="track-artist">Press ▶ to resume</div>
+              </div>
+            </div>
+
+            <!-- Scrubber -->
+            <div class="scrubber-wrap">
+              <div class="scrubber-track" onclick="seekAudio(event)">
+                <div class="scrubber-fill" id="scrubber-fill" style="width:0%;">
+                  <div class="scrubber-thumb"></div>
+                </div>
+              </div>
+              <div class="scrubber-timestamps">
+                <span id="time-elapsed">0:00</span>
+                <span id="time-remaining">0:00</span>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="media-buttons">
+              <button class="ctrl-btn" onclick="skipPrev()" title="Previous Track">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button class="ctrl-btn play-btn-main" onclick="togglePlayPause()" title="Play / Pause">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="play-icon-svg"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="ctrl-btn" onclick="skipNext()" title="Next Track">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+
+            <!-- Volume Slider -->
+            <div class="volume-row">
+              <span class="vol-icon">🔈</span>
+              <input type="range" class="vol-slider-custom" id="vol-slider" min="0" max="100" value="50" oninput="changeVolume(this.value)">
+              <span class="vol-icon">🔊</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 4 Mini Stats Row (Matching Image 3) -->
+        <div class="standby-bottom-row">
+          <div class="mini-stat-card" onclick="switchPage(4)">
+            <div class="mini-stat-header"><span style="color:var(--accent-teal);">CPU</span> <span id="mini-cpu-temp">48°C</span></div>
+            <div class="mini-stat-val" id="mini-cpu-val">15%</div>
+            <div class="mini-stat-sub">Apple M1 8-Core</div>
+          </div>
+
+          <div class="mini-stat-card" onclick="switchPage(4)">
+            <div class="mini-stat-header"><span style="color:#4ade80;">GPU</span> <span>Unified</span></div>
+            <div class="mini-stat-val" id="mini-gpu-val">0%</div>
+            <div class="mini-stat-sub" id="mini-vram-sub">1.2 / 8 GB memory</div>
+          </div>
+
+          <div class="mini-stat-card" onclick="switchPage(4)">
+            <div class="mini-stat-header"><span style="color:var(--accent-purple);">RAM (<span id="mini-ram-pct">79%</span>)</span> <span>Unified</span></div>
+            <div class="mini-stat-val" id="mini-ram-val">6.3 GB</div>
+            <div class="mini-stat-sub">6.3 / 8 GB</div>
+          </div>
+
+          <div class="mini-stat-card" onclick="switchPage(4)">
+            <div class="mini-stat-header"><span style="color:var(--accent-amber);">NETWORK</span> <span>Wi-Fi</span></div>
+            <div class="mini-stat-val" id="mini-net-val">55 KB/s</div>
+            <div class="mini-stat-sub" id="mini-net-sub">↓ 55 KB/s · 23 ms</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════ PAGE 1: DEDICATED FULLSCREEN TIME / CLOCK PAGE ════════════ -->
+    <div class="dash-page">
+      <div class="clock-single-container">
+        
+        <!-- Top Info Meta -->
+        <div class="clock-top-meta">
+          <div class="clock-meta-badge">
+            <span style="color:#22c55e;">●</span>
+            <span id="clock-page-host">Vaishnavis-MacBook-Pro</span>
+          </div>
+          <div class="clock-meta-badge">
+            <span>📶 Wi-Fi</span>
+          </div>
+          <div class="clock-meta-badge">
+            <span id="clock-page-batt">🔋 100%</span>
+          </div>
+          <div class="clock-meta-badge" style="cursor:pointer;" onclick="toggleHourFormat()">
+            <span id="hour-mode-badge">24H</span>
+          </div>
+        </div>
+
+        <!-- Massive Big Clock Display -->
+        <div class="clock-massive-display">
+          <div class="clock-massive-digits" id="clock-massive-time">15:10</div>
+          <div class="clock-superscript-sec" id="clock-massive-sec">49</div>
+        </div>
+
+        <!-- Bottom Date & Weather Row -->
+        <div class="clock-bottom-date-row">
+          <div class="clock-date-big" id="clock-page-date">Saturday, 28 November</div>
+          <div class="clock-weather-badge" onclick="switchPage(0)">
+            <span id="clock-page-weather-icon">☀️</span>
+            <span id="clock-page-weather-text">32° Clear · Pune</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════ PAGE 2: ONLY MUSIC + SYNCED LYRICS PAGE (EXACT REFERENCE) ════════════ -->
+    <div class="dash-page">
+      <div class="lyrics-container">
+        
+        <!-- Left: Compact Dark Card (Album Art + Info on Top, Scrubber, Controls, Volume) -->
+        <div class="lyrics-left-card">
+          <div class="lyrics-top-row">
+            <div class="lyrics-art-big">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E" id="lyrics-art-img" alt="Album Cover">
+            </div>
+            <div class="lyrics-track-info">
+              <div class="lyrics-provider-label">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                <span id="lyrics-provider-name">Spotify</span>
+              </div>
+              <div class="lyrics-track-title" id="lyrics-song-title">Nothing playing</div>
+              <div class="lyrics-track-artist" id="lyrics-song-artist">Press ▶ to resume</div>
+            </div>
+          </div>
+
+          <!-- Scrubber -->
+          <div class="scrubber-wrap" style="margin-bottom:0;">
+            <div class="scrubber-track" onclick="seekAudio(event)">
+              <div class="scrubber-fill" id="lyrics-scrubber-fill" style="width:0%;">
+                <div class="scrubber-thumb" style="display:block;"></div>
+              </div>
+            </div>
+            <div class="scrubber-timestamps">
+              <span id="lyrics-time-elapsed">0:00</span>
+              <span id="lyrics-time-remaining">0:00</span>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="media-buttons" style="margin-bottom:0; gap:28px;">
+            <button class="ctrl-btn" onclick="skipPrev()" title="Previous">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button class="ctrl-btn play-btn-main" onclick="togglePlayPause()" title="Play / Pause" style="width:46px;height:46px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="lyrics-play-icon"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="ctrl-btn" onclick="skipNext()" title="Next">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="volume-row">
+            <span class="vol-icon">🔈</span>
+            <input type="range" class="vol-slider-custom" id="lyrics-vol-slider" min="0" max="100" value="50" oninput="changeVolume(this.value)">
+            <span class="vol-icon">🔊</span>
+          </div>
+        </div>
+
+        <!-- Right: Clean Open Synced Lyrics -->
+        <div class="lyrics-stage-clean">
+          <div class="lyrics-scroll-box" id="lyrics-scroll-box">
+            <div class="lyric-line" style="text-align:left; padding:40px 0;">Play a song on Spotify to view live synced lyrics</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════ PAGE 4: MACRO DECK (MATCHES IMAGE 2) ════════════ -->
+    <div class="dash-page">
+      <div class="deck-container">
+        
+        <!-- App Hub Box: 2 rows x 6 columns -->
+        <div class="app-hub-box">
+          <div class="app-item" onclick="launchApp('chrome', 'Google Chrome')">
+            <div class="app-icon-frame">
+              <svg class="app-svg" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" fill="#4285F4"/>
+                <circle cx="12" cy="12" r="5" fill="#fff"/>
+                <circle cx="12" cy="12" r="4" fill="#1a73e8"/>
+                <path d="M12 2a10 10 0 0 1 8.66 5H12z" fill="#EA4335"/>
+                <path d="M20.66 7A10 10 0 0 1 12 22l4.33-7.5z" fill="#FBBC05"/>
+                <path d="M12 22A10 10 0 0 1 3.34 7L12 12z" fill="#34A853"/>
+              </svg>
+            </div>
+            <span class="app-name">Chrome</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('vscode', 'VS Code')">
+            <div class="app-icon-frame">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#007ACC">
+                <path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.27a1 1 0 0 0 0 1.488l3.418 3.243-3.418 3.243a1 1 0 0 0 0 1.487l1.322 1.213a.997.997 0 0 0 1.276.056l4.12-3.128 9.46 8.63c.474.433 1.144.544 1.705.29l4.94-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352z"/>
+              </svg>
+            </div>
+            <span class="app-name">VS Code</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('terminal', 'Terminal')">
+            <div class="app-icon-frame" style="background:#1e293b;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+            </div>
+            <span class="app-name">Terminal</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('claude', 'Claude')">
+            <div class="app-icon-frame" style="background:#cc785c;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+              </svg>
+            </div>
+            <span class="app-name">Claude</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('chatgpt', 'ChatGPT')">
+            <div class="app-icon-frame" style="background:#10a37f;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M20.5 10.5a5.5 5.5 0 0 0-4.8-5.46V4a2 2 0 0 0-2-2h-3.4a2 2 0 0 0-2 2v1.04A5.5 5.5 0 0 0 3.5 10.5c0 1.25.42 2.41 1.13 3.33A5.5 5.5 0 0 0 5.5 20h13a5.5 5.5 0 0 0 .87-6.17c.71-.92 1.13-2.08 1.13-3.33z"/>
+              </svg>
+            </div>
+            <span class="app-name">ChatGPT</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('antigravity', 'Antigravity IDE')">
+            <div class="app-icon-frame" style="background:linear-gradient(135deg, #2dd4bf, #6366f1);">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.5-6.2-4.6-6.2 4.6 2.4-7.5-6.2-4.5h7.6z"/>
+              </svg>
+            </div>
+            <span class="app-name">Antigravity</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('postman', 'Postman')">
+            <div class="app-icon-frame" style="background:#FF6C37;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.5l-3-2 1.5-3.5 3.5 1.5z"/>
+              </svg>
+            </div>
+            <span class="app-name">Postman</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('spotify', 'Spotify')">
+            <div class="app-icon-frame" style="background:#1db954;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#000">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.5 14.5a.8.8 0 0 1-1.1.2c-2.3-1.4-5.2-1.7-8.6-.9a.8.8 0 0 1-.4-1.5c3.8-.9 7-.5 9.6 1.1.4.3.5.7.3 1.1zm1.2-2.7a1 1 0 0 1-1.4.3c-2.7-1.6-6.8-2.1-10-1.1a1 1 0 0 1-.6-1.9c3.7-1.1 8.2-.6 11.4 1.4a1 1 0 0 1 .6 1.3zm.1-2.8C14.6 9.3 9.4 9.1 6.4 10a1.2 1.2 0 1 1-.7-2.3c3.5-1.1 9.3-.8 13 1.4a1.2 1.2 0 0 1-1.3 2z"/>
+              </svg>
+            </div>
+            <span class="app-name">Spotify</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('discord', 'Discord')">
+            <div class="app-icon-frame" style="background:#5865F2;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M20.3 4.4a19.8 19.8 0 0 0-4.9-1.5.1.1 0 0 0-.1.1c-.2.4-.4.9-.6 1.3a18.3 18.3 0 0 0-5.4 0c-.2-.4-.4-.9-.6-1.3a.1.1 0 0 0-.1-.1A19.8 19.8 0 0 0 3.7 4.4a.1.1 0 0 0 0 .1C.8 8.8.1 13 .3 17.2a.1.1 0 0 0 .1.1 19.9 19.9 0 0 0 6 3 .1.1 0 0 0 .1 0c.5-.7.9-1.4 1.3-2.1a.1.1 0 0 0-.1-.2 13 13 0 0 1-1.8-.9.1.1 0 0 1 0-.2c.1-.1.3-.2.4-.3a14.2 14.2 0 0 0 12.4 0c.1.1.3.2.4.3a.1.1 0 0 1 0 .2 13.1 13.1 0 0 1-1.8.9.1.1 0 0 0-.1.2c.4.7.8 1.4 1.3 2.1a.1.1 0 0 0 .1 0 19.8 19.8 0 0 0 6-3 .1.1 0 0 0 .1-.1c.3-4.8-.7-9-3-12.8a.1.1 0 0 0-.1 0zM8.5 14.8c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3c1.2 0 2.1 1 2 2.3 0 1.3-.9 2.3-2 2.3zm7 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3c1.2 0 2.1 1 2 2.3 0 1.3-.9 2.3-2 2.3z"/>
+              </svg>
+            </div>
+            <span class="app-name">Discord</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('notion', 'Notion')">
+            <div class="app-icon-frame" style="background:#fff;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#000">
+                <path d="M4.5 3.8l11.4-1.8a2.5 2.5 0 0 1 2.8 2.2l.8 13.5a2.5 2.5 0 0 1-2.2 2.7l-11.4 1.8a2.5 2.5 0 0 1-2.8-2.2L2.3 6.5A2.5 2.5 0 0 1 4.5 3.8zm3.2 4l-.4 8.7 3.3-.5v-4.4l3.8 4.9 3.2-.5.4-8.7-3.2.5v4.5L11 7.3l-3.3.5z"/>
+              </svg>
+            </div>
+            <span class="app-name">Notion</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('docker', 'Docker')">
+            <div class="app-icon-frame" style="background:#2496ED;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path d="M13 8h2v2h-2zm-3 0h2v2h-2zm-3 0h2v2H7zm6-3h2v2h-2zm-3 0h2v2h-2zm9 7c-.2-.1-.5-.2-.7-.2-.2 0-.5 0-.7.1-.4-1.2-1.5-2-2.8-2-.3 0-.6.1-.9.2V9h-2v3H3c-.6 0-1 .4-1 1 0 4.4 3.6 8 8 8 5.6 0 9.8-3.9 10-9.2.7.2 1.4-.2 1.6-.7.2-.5-.1-1.1-.6-1.1z"/>
+              </svg>
+            </div>
+            <span class="app-name">Docker</span>
+          </div>
+
+          <div class="app-item" onclick="launchApp('github', 'GitHub')">
+            <div class="app-icon-frame" style="background:#24292e;">
+              <svg class="app-svg" viewBox="0 0 24 24" fill="#fff">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+            </div>
+            <span class="app-name">GitHub</span>
+          </div>
+        </div>
+
+        <!-- Right Side: 4 Action Pills -->
+        <div class="pill-stack">
+          <div class="deck-pill-btn" onclick="executeAction('lock')">
+            <div class="pill-btn-left">
+              <div class="pill-icon-circle">🔒</div>
+              <span class="pill-label">Lock PC</span>
+            </div>
+            <span class="pill-badge badge-blue">Now</span>
+          </div>
+
+          <div class="deck-pill-btn" onclick="executeAction('snip')">
+            <div class="pill-btn-left">
+              <div class="pill-icon-circle">✂️</div>
+              <span class="pill-label">Snip</span>
+            </div>
+            <span class="pill-badge badge-red">Area</span>
+          </div>
+
+          <div class="deck-pill-btn" onclick="executeAction('mute')">
+            <div class="pill-btn-left">
+              <div class="pill-icon-circle" id="mute-pill-icon">🔊</div>
+              <span class="pill-label">Mute</span>
+            </div>
+            <span class="pill-badge badge-green" id="mute-pill-badge">Sound on</span>
+          </div>
+
+          <div class="deck-pill-btn" onclick="executeAction('desktop')">
+            <div class="pill-btn-left">
+              <div class="pill-icon-circle">🖥️</div>
+              <span class="pill-label">Desktop</span>
+            </div>
+            <span class="pill-badge badge-teal">Toggle</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════ PAGE 5: PERFORMANCE & WAVEFORM GRAPHS (IMAGE 5) ════════════ -->
+    <div class="dash-page">
+      <div class="perf-container">
+        <!-- PROCESSOR -->
+        <div class="perf-card">
+          <div class="perf-header">
+            <span class="perf-title" style="color:var(--accent-teal);">Processor</span>
+            <span class="perf-sub-chip">Apple M1 · <span id="perf-cpu-temp">47°C</span></span>
+          </div>
+          <div class="perf-val-row">
+            <div class="perf-val" id="perf-cpu-val">10%</div>
+          </div>
+          <div class="perf-canvas-wrap">
+            <canvas id="cpu-chart" class="perf-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- GRAPHICS -->
+        <div class="perf-card">
+          <div class="perf-header">
+            <span class="perf-title" style="color:#4ade80;">Graphics</span>
+            <span class="perf-sub-chip">Apple M1 · <span id="perf-vram-sub">1.2 / 8 GB</span></span>
+          </div>
+          <div class="perf-val-row">
+            <div class="perf-val" id="perf-gpu-val">0%</div>
+          </div>
+          <div class="perf-canvas-wrap">
+            <canvas id="gpu-chart" class="perf-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- MEMORY BREAKDOWN -->
+        <div class="perf-card">
+          <div class="perf-header">
+            <span class="perf-title" style="color:var(--accent-purple);">Memory</span>
+            <span class="perf-sub-chip" id="perf-uptime">Up 2 h 40 min</span>
+          </div>
+          <div class="mem-row">
+            <div class="mem-bar-item">
+              <div class="mem-bar-meta"><span>RAM</span><span id="mem-ram-label">6.2 / 8 GB</span></div>
+              <div class="mem-bar-bg"><div class="mem-bar-fill" id="mem-ram-bar" style="width: 78%; background:#c084fc;"></div></div>
+            </div>
+            <div class="mem-bar-item">
+              <div class="mem-bar-meta"><span>VRAM</span><span>1.2 / 8 GB</span></div>
+              <div class="mem-bar-bg"><div class="mem-bar-fill" style="width: 15%; background:#4ade80;"></div></div>
+            </div>
+            <div class="mem-bar-item">
+              <div class="mem-bar-meta"><span>DISK</span><span id="mem-disk-label">79%</span></div>
+              <div class="mem-bar-bg"><div class="mem-bar-fill" id="mem-disk-bar" style="width: 79%; background:#60a5fa;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NETWORK SPEED & GRAPH -->
+        <div class="perf-card">
+          <div class="perf-header">
+            <span class="perf-title" style="color:var(--accent-amber);">Network</span>
+            <span class="perf-sub-chip" id="perf-ping-label">Ping 23 ms · loss 0%</span>
+          </div>
+          <div class="perf-val-row">
+            <div class="perf-val" id="perf-net-speed" style="font-size:28px;">↓ 55 KB/s</div>
+            <div style="font-size:14px; color:#60a5fa;" id="perf-net-out">↑ 12 KB/s</div>
+          </div>
+          <div class="perf-canvas-wrap">
+            <canvas id="net-chart" class="perf-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PAGE 6: LIVE PROCESSES MONITOR (IMAGE 6) ════════════ -->
+    <div class="dash-page">
+      <div class="proc-container">
+        <div class="proc-top-bar">
+          <div class="proc-summary">
+            <span>PROCESSES</span>
+            <span>Total CPU <span id="proc-total-cpu">14%</span> · <span id="proc-total-count">480</span> processes</span>
+          </div>
+          <div class="proc-toggle-group">
+            <button class="proc-toggle-btn active" id="btn-proc-cpu" onclick="setProcSort('cpu')">CPU</button>
+            <button class="proc-toggle-btn" id="btn-proc-ram" onclick="setProcSort('ram')">RAM</button>
+          </div>
+        </div>
+
+        <div class="proc-grid" id="proc-grid">
+          <!-- Populated dynamically via JS -->
+          <div style="color:#64748b; font-size:13px; text-align:center; grid-column: span 2; padding:30px;">Loading live processes...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ PAGE 7: ANTIGRAVITY AI QUOTA MONITOR (IMAGE 4) ════════════ -->
+    <div class="dash-page">
+      <div class="ai-quota-container">
+        <div class="ai-quota-header">
+          <div class="ai-logo-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.5-6.2-4.6-6.2 4.6 2.4-7.5-6.2-4.5h7.6z"/></svg>
+            <span>Antigravity</span>
+            <span class="ai-badge">Agentic AI</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-light-muted);">Live Agent Quota</div>
+        </div>
+
+        <div class="ai-rings-grid">
+          <!-- 5-hour Gemini -->
+          <div class="ai-ring-item">
+            <div class="ring-svg-wrap">
+              <svg viewBox="0 0 36 36">
+                <path class="ring-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path class="ring-circle-val" stroke="#38bdf8" stroke-dasharray="12, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <div class="ring-text-center">12%</div>
+            </div>
+            <div class="ring-label-box">
+              <h4>5-hour (Gemini)</h4>
+              <p>Resets in 4 h 17 min</p>
+            </div>
+          </div>
+
+          <!-- Weekly Gemini -->
+          <div class="ai-ring-item">
+            <div class="ring-svg-wrap">
+              <svg viewBox="0 0 36 36">
+                <path class="ring-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path class="ring-circle-val" stroke="#38bdf8" stroke-dasharray="3, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <div class="ring-text-center">3%</div>
+            </div>
+            <div class="ring-label-box">
+              <h4>Weekly (Gemini)</h4>
+              <p>Resets in 6 d 23 h</p>
+            </div>
+          </div>
+
+          <!-- 5-hour Claude/GPT -->
+          <div class="ai-ring-item">
+            <div class="ring-svg-wrap">
+              <svg viewBox="0 0 36 36">
+                <path class="ring-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path class="ring-circle-val" stroke="#ef4444" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <div class="ring-text-center" style="color:#ef4444;">100%</div>
+            </div>
+            <div class="ring-label-box">
+              <h4 style="color:#fca5a5;">5-hour (Claude/GPT)</h4>
+              <p>Resets in 4 h 25 min</p>
+            </div>
+          </div>
+
+          <!-- Weekly Claude/GPT -->
+          <div class="ai-ring-item">
+            <div class="ring-svg-wrap">
+              <svg viewBox="0 0 36 36">
+                <path class="ring-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path class="ring-circle-val" stroke="#38bdf8" stroke-dasharray="50, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <div class="ring-text-center">50%</div>
+            </div>
+            <div class="ring-label-box">
+              <h4>Weekly (Claude/GPT)</h4>
+              <p>Resets in 6 d 23 h</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:11.5px; color:#64748b; text-align:center;">Real-time API quota tracking across agent orchestration</div>
+      </div>
+    </div>
+
+    <!-- ════════════ PAGE 8: PAIRING & CONNECTION HUB ════════════ -->
+    <div class="dash-page">
+      <div class="pair-container">
+        <div class="qr-frame">
+          <img src="/api/qr" alt="Pairing QR Code">
+        </div>
+        <div class="pair-info">
+          <h2>📱 Connect Phone to Mac</h2>
+          <div class="pair-tabs">
+            <button class="pair-tab active" onclick="showTab('wifi', this)">📶 WiFi</button>
+            <button class="pair-tab" onclick="showTab('android', this)">🤖 Android</button>
+            <button class="pair-tab" onclick="showTab('iphone', this)">🍎 iPhone</button>
+            <button class="pair-tab" onclick="showTab('vercel', this)">💻 Vercel / PC</button>
+          </div>
+          <div class="pair-details" id="tab-wifi">
+            1. Connect phone to the same Wi-Fi network.<br>
+            2. Host Mac Address: <span class="pair-code" id="wifi-url-text">http://10.79.169.212:3000</span><br>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <button onclick="saveAgentUrl('http://10.79.169.212:3000')" style="padding:7px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">📶 Wi-Fi (10.79.169.212)</button>
+              <button onclick="saveAgentUrl('http://localhost:3000')" style="padding:7px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">🔌 USB (localhost)</button>
+              <button onclick="triggerAutoScan()" style="padding:7px 12px; border-radius:10px; border:none; background:var(--accent-teal); color:#000; font-size:12px; font-weight:700; cursor:pointer;">🔍 Auto-Scan Subnet</button>
+              <button onclick="testAgentPing()" style="padding:7px 12px; border-radius:10px; border:none; background:#38bdf8; color:#000; font-size:12px; font-weight:700; cursor:pointer;">⚡ Test Ping</button>
+            </div>
+          </div>
+          <div class="pair-details" id="tab-android" style="display:none;">
+            1. Plug in Android phone with USB debugging enabled.<br>
+            2. Run in Mac terminal: <span class="pair-code">./connect.sh android</span><br>
+            3. Phone opens <span class="pair-code">http://localhost:3000</span> with zero Wi-Fi lag!
+          </div>
+          <div class="pair-details" id="tab-iphone" style="display:none;">
+            1. Open Safari on iPhone and visit: <span class="pair-code" id="iphone-url-text">http://10.79.169.212:3000</span><br>
+            2. Tap <b>Share Icon</b> → <b>"Add to Home Screen"</b>.<br>
+            3. Launches horizontally edge-to-edge with no address bars!
+          </div>
+          <div class="pair-details" id="tab-vercel" style="display:none;">
+            Running on Vercel? Point it to your Mac Agent (<span class="pair-code">http://127.0.0.1:3000</span> on same Mac, or an <span class="pair-code">https://</span> tunnel URL for another PC):<br>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <input id="agent-url-input" type="text" placeholder="http://127.0.0.1:3000" style="flex:1; padding:7px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#0b0d12; color:#fff; font-size:13px;">
+              <button onclick="saveAgentUrl()" style="padding:7px 14px; border-radius:10px; border:none; background:var(--accent-teal); color:#000; font-weight:700; cursor:pointer;">Connect</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Page Navigation Bar (Matte Black on Creme with Pill Dots) -->
+  <div class="bottom-dock-nav">
+    <div class="nav-pill-capsule">
+      <div class="nav-dot active" onclick="switchPage(0)" title="Standby Home"></div>
+      <div class="nav-dot" onclick="switchPage(1)" title="Single Time Clock"></div>
+      <div class="nav-dot" onclick="switchPage(2)" title="Music & Lyrics"></div>
+      <div class="nav-dot" onclick="switchPage(3)" title="Macro Deck"></div>
+      <div class="nav-dot" onclick="switchPage(4)" title="Performance Graphs"></div>
+      <div class="nav-dot" onclick="switchPage(5)" title="Live Processes"></div>
+      <div class="nav-dot" onclick="switchPage(6)" title="AI Quota"></div>
+      <div class="nav-dot" onclick="switchPage(7)" title="Connect Hub"></div>
+      <div class="nav-divider"></div>
+      <button class="nav-btn-icon" onclick="switchPage(3)" title="Deck Grid">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+      </button>
+      <button class="nav-btn-icon" onclick="togglePlayPause()" title="Play/Pause">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Feedback Toast -->
+  <div id="action-toast">Action Executed</div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       STATE & CONTROLS
+    ═══════════════════════════════════════════════════════════ */
+    const TOTAL_PAGES = 8;
+    let currentPage = 0;
+    const viewport = document.getElementById('dashboard-viewport');
+    const DEFAULT_ART = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c3532'/%3E%3Cpath d='M72 34v38.5a11.5 11.5 0 1 1-6-10.1V44l-20 4.5v28a11.5 11.5 0 1 1-6-10.1V40l32-6z' fill='%2388a8a3'/%3E%3C/svg%3E";
+    let isPlaying = false;
+    let ws = null;
+    let localIp = '10.79.169.212';
+    let currentMediaSource = 'Spotify';
+    let trackDuration = 0;
+    let trackPosition = 0;
+    let currentTrackName = '';
+    let currentArtistName = '';
+    let is24HourFormat = true;
+    let procSortMode = 'cpu';
+
+    // Chart Waveform Histories
+    const cpuHistory = [12, 14, 11, 15, 18, 14, 16, 12, 15, 13, 17, 10];
+    const gpuHistory = [0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0];
+    const netInHistory = [20, 35, 18, 45, 90, 60, 40, 55, 80, 50, 65, 55];
+    const netOutHistory = [5, 8, 4, 12, 25, 10, 8, 12, 18, 9, 14, 12];
+
+    // Lyrics State
+    let parsedLyrics = [];
+    let isSyncedLyrics = false;
+    let currentActiveLyricIndex = -1;
+
+    // Switch Page Carousel
+    function switchPage(index) {
+      if (index < 0 || index >= TOTAL_PAGES) return;
+      currentPage = index;
+      viewport.style.transform = `translateX(-${index * 100}vw)`;
+      document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+      });
+      if (index === 2) {
+        ensureLyricsLoaded(currentArtistName, currentTrackName);
+      }
+      if (index === 4) {
+        renderCharts();
+      }
+    }
+
+    // Touch Swipe Navigation for phones
+    let touchStartX = 0;
+    let touchEndX = 0;
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, false);
+    document.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, false);
+    function handleSwipe() {
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 50) {
+        if (diff < 0 && currentPage < TOTAL_PAGES - 1) switchPage(currentPage + 1);
+        if (diff > 0 && currentPage > 0) switchPage(currentPage - 1);
+      }
+    }
+
+    // Keyboard Arrow Keys
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' && currentPage < TOTAL_PAGES - 1) switchPage(currentPage + 1);
+      if (e.key === 'ArrowLeft' && currentPage > 0) switchPage(currentPage - 1);
+    });
+
+    // Live Clock & Date Update
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      let displayHours = hours;
+      if (!is24HourFormat) {
+        displayHours = hours % 12 || 12;
+      } else {
+        displayHours = String(hours).padStart(2, '0');
+      }
+
+      // Standby Clock (Page 0)
+      document.getElementById('live-time').textContent = `${displayHours}:${minutes}`;
+      document.getElementById('live-time-sec').textContent = seconds;
+      const options = { weekday: 'long', day: 'numeric', month: 'long' };
+      document.getElementById('live-date').textContent = now.toLocaleDateString('en-US', options);
+
+      // Dedicated Clock Page (Page 1)
+      document.getElementById('clock-massive-time').textContent = `${displayHours}:${minutes}`;
+      document.getElementById('clock-massive-sec').textContent = seconds;
+      document.getElementById('clock-page-date').textContent = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleHourFormat() {
+      is24HourFormat = !is24HourFormat;
+      document.getElementById('hour-mode-badge').textContent = is24HourFormat ? '24H' : '12H';
+      updateClock();
+      showToast(`⏰ Switched to ${is24HourFormat ? '24-Hour' : '12-Hour'} Format`);
+    }
+
+    // ─── SPOTIFY / MEDIA CONTROLS ─────────────────────────────
+
+    // Play / Pause Toggle (Real Spotify & macOS MediaRemote Control)
+    async function togglePlayPause() {
+      const nextState = !isPlaying;
+      setPlayState(nextState);
+      showToast(nextState ? (currentTrackName ? `▶️ Playing ${currentTrackName}` : '▶️ Opening Spotify...') : '⏸️ Paused');
+      try {
+        await fetch(agentUrl('/api/media/playpause'), { method: 'POST' });
+      } catch (e) {}
+    }
+
+    function setPlayState(playing) {
+      isPlaying = playing;
+      const playSvg = document.getElementById('play-icon-svg');
+      const playerSvg = document.getElementById('player-play-icon');
+      const lyricsPlaySvg = document.getElementById('lyrics-play-icon');
+      const cardEq = document.getElementById('card-eq');
+      const islandEq = document.getElementById('island-eq');
+
+      const iconPath = playing 
+        ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' 
+        : '<path d="M8 5v14l11-7z"/>';
+
+      if (playSvg) playSvg.innerHTML = iconPath;
+      if (playerSvg) playerSvg.innerHTML = iconPath;
+      if (lyricsPlaySvg) lyricsPlaySvg.innerHTML = iconPath;
+
+      if (playing) {
+        if (cardEq) cardEq.classList.remove('eq-paused');
+        if (islandEq) islandEq.classList.remove('eq-paused');
+      } else {
+        if (cardEq) cardEq.classList.add('eq-paused');
+        if (islandEq) islandEq.classList.add('eq-paused');
+      }
+    }
+
+    async function skipNext() {
+      showToast('⏭ Next track on Spotify');
+      try {
+        await fetch(agentUrl('/api/media/next'), { method: 'POST' });
+      } catch (e) {}
+    }
+
+    async function skipPrev() {
+      showToast('⏮ Previous track on Spotify');
+      try {
+        await fetch(agentUrl('/api/media/prev'), { method: 'POST' });
+      } catch (e) {}
+    }
+
+    function seekAudio(event) {
+      if (!trackDuration) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      const targetSec = Math.round(pct * trackDuration);
+      seekToSeconds(targetSec);
+    }
+
+    function seekToSeconds(targetSec) {
+      if (!trackDuration) return;
+      trackPosition = targetSec;
+      const pct = (targetSec / trackDuration) * 100;
+
+      ['scrubber-fill', 'player-scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = pct + '%';
+      });
+
+      updateTimeDisplay(targetSec, trackDuration);
+
+      fetch(agentUrl('/api/media/seek'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position: targetSec })
+      }).catch(() => {});
+
+      syncLyricsHighlight(targetSec);
+      showToast(`⏩ Seek to ${fmtTime(targetSec)}`);
+    }
+
+    function changeVolume(val) {
+      const level = parseInt(val);
+      ['vol-slider', 'player-vol-slider', 'lyrics-vol-slider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = level;
+      });
+
+      fetch(agentUrl('/api/media/volume'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level })
+      }).catch(() => {});
+      fetch(agentUrl('/api/volume'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level })
+      }).catch(() => {});
+    }
+
+    function updateTimeDisplay(cur, dur) {
+      const elapsedStr = fmtTime(cur);
+      const rem = Math.max(0, dur - cur);
+      const remStr = `-${fmtTime(rem)}`;
+
+      // Update labels across all 3 player instances
+      ['time-elapsed', 'player-time-elapsed', 'lyrics-time-elapsed'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = elapsedStr;
+      });
+      ['time-remaining', 'player-time-remaining', 'lyrics-time-remaining'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = remStr;
+      });
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // ─── REAL-TIME LYRICS FETCHER & SYNC ───────────────────────
+
+    let loadedLyricsKey = '';
+    function ensureLyricsLoaded(artist, track) {
+      const box = document.getElementById('lyrics-scroll-box');
+      if (!track || track === 'Nothing playing') {
+        box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Play a song on Spotify to view live synced lyrics</div>';
+        return;
+      }
+
+      const key = `${artist}:::${track}`;
+      if (loadedLyricsKey === key && parsedLyrics.length > 0) return;
+      
+      box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Finding lyrics for ' + track + '...</div>';
+
+      fetch(`/api/lyrics?artist=${encodeURIComponent(artist)}&track=${encodeURIComponent(track)}`)
+        .then(async res => {
+          if (res.ok) {
+            const data = await res.json();
+            loadedLyricsKey = key;
+            parsedLyrics = data.lines || [];
+            isSyncedLyrics = data.synced;
+            renderLyrics(parsedLyrics);
+            syncLyricsHighlight(trackPosition);
+          } else {
+            box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Instrumental or no lyrics found</div>';
+          }
+        })
+        .catch(() => {
+          box.innerHTML = '<div class="lyric-line" style="text-align:left; padding:40px 0;">Could not load lyrics</div>';
+        });
+    }
+
+    function renderLyrics(lines) {
+      const box = document.getElementById('lyrics-scroll-box');
+      box.innerHTML = '';
+
+      lines.forEach((line, index) => {
+        const el = document.createElement('div');
+        el.className = 'lyric-line';
+        el.id = `lyric-line-${index}`;
+        el.textContent = line.text;
+        el.onclick = () => {
+          seekToSeconds(line.time);
+        };
+        box.appendChild(el);
+      });
+    }
+
+    function syncLyricsHighlight(sec) {
+      if (!parsedLyrics.length) return;
+
+      let activeIndex = -1;
+      for (let i = 0; i < parsedLyrics.length; i++) {
+        if (sec >= parsedLyrics[i].time) {
+          activeIndex = i;
+        } else {
+          break;
+        }
+      }
+
+      if (activeIndex !== currentActiveLyricIndex && activeIndex >= 0) {
+        currentActiveLyricIndex = activeIndex;
+        document.querySelectorAll('.lyric-line.active').forEach(el => el.classList.remove('active'));
+
+        const lineEl = document.getElementById(`lyric-line-${activeIndex}`);
+        if (lineEl) {
+          lineEl.classList.add('active');
+          const box = document.getElementById('lyrics-scroll-box');
+          const targetY = lineEl.offsetTop - box.offsetTop - (box.clientHeight / 2) + (lineEl.clientHeight / 2);
+          box.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+        }
+      }
+    }
+
+    // Smooth 1-second interpolation while Spotify is playing
+    setInterval(() => {
+      if (isPlaying && trackDuration > 0 && trackPosition < trackDuration) {
+        trackPosition += 1;
+        const pct = (trackPosition / trackDuration) * 100;
+        ['scrubber-fill', 'player-scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.width = Math.min(100, Math.max(0, pct)) + '%';
+        });
+        updateTimeDisplay(trackPosition, trackDuration);
+        syncLyricsHighlight(trackPosition);
+      }
+    }, 1000);
+
+    // ─── APP LAUNCHER & QUICK ACTIONS ──────────────────────────
+
+    async function launchApp(appId, appName) {
+      showToast(`🚀 Opening ${appName}...`);
+      try {
+        const res = await fetch(agentUrl('/api/launch'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ app: appId })
+        }).then(r => r.json());
+        if (res.ok) {
+          showToast(`✅ ${appName} launched!`);
+        } else {
+          showToast(`⚠️ ${appName} opened in browser`);
+        }
+      } catch (e) {
+        showToast(`⚠️ Launched ${appName}`);
+      }
+    }
+
+    async function executeAction(action) {
+      if (action === 'lock') {
+        showToast('🔒 Display sleeping / Locked');
+        fetch(agentUrl('/api/lock'), { method: 'POST' });
+      } else if (action === 'snip') {
+        showToast('✂️ Crosshair activated — select area on Mac');
+        fetch(agentUrl('/api/snip'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'interactive' }) });
+      } else if (action === 'mute') {
+        const res = await fetch(agentUrl('/api/mute/toggle'), { method: 'POST' }).then(r => r.json());
+        const isMuted = res.muted;
+        document.getElementById('mute-pill-icon').textContent = isMuted ? '🔇' : '🔊';
+        document.getElementById('mute-pill-badge').textContent = isMuted ? 'Muted' : 'Sound on';
+        document.getElementById('mute-pill-badge').className = 'pill-badge ' + (isMuted ? 'badge-red' : 'badge-green');
+        showToast(isMuted ? '🔇 Mac Muted' : '🔊 Mac Unmuted');
+      } else if (action === 'desktop') {
+        showToast('🖥️ Toggling Mission Control / Desktop');
+        fetch(agentUrl('/api/desktop'), { method: 'POST' });
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('action-toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // ─── NATIVE ANDROID BRIDGE & HAPTICS ────────────────────────
+    function hapticFeedback(ms = 18) {
+      try {
+        if (window.SyncBoardNative && typeof window.SyncBoardNative.vibrate === 'function') {
+          window.SyncBoardNative.vibrate(ms);
+        } else if (navigator.vibrate) {
+          navigator.vibrate(ms);
+        }
+      } catch (e) {}
+    }
+
+    window.onNativeReady = function(savedIp) {
+      if (savedIp && !localStorage.getItem('syncboard_agent')) {
+        localStorage.setItem('syncboard_agent', 'http://' + savedIp + ':3000');
+      }
+      initWebSocket();
+      updateNativeBattery();
+    };
+
+    window.onMacDiscovered = function(ip) {
+      const url = 'http://' + ip + ':3000';
+      localStorage.setItem('syncboard_agent', url);
+      showToast('✨ Connected to Mac: ' + ip);
+      const inp = document.getElementById('agent-url-input');
+      if (inp) inp.value = url;
+      const wifiText = document.getElementById('wifi-url-text');
+      if (wifiText) wifiText.textContent = url;
+      if (ws) { try { ws.close(); } catch(e) {} }
+      initWebSocket();
+      switchPage(0);
+    };
+
+    window.onMacScanFailed = function() {
+      showToast('⚠️ No Mac found. Please ensure server is running or check Wi-Fi.');
+    };
+
+    function updateNativeBattery() {
+      try {
+        if (window.SyncBoardNative && typeof window.SyncBoardNative.getBatteryLevel === 'function') {
+          const lvl = window.SyncBoardNative.getBatteryLevel();
+          const isChg = window.SyncBoardNative.isCharging();
+          const battPill = document.getElementById('standby-batt-pill');
+          if (battPill && lvl > 0) {
+            battPill.textContent = (isChg ? '⚡ ' : '🔋 ') + lvl + '%';
+          }
+        }
+      } catch(e) {}
+    }
+
+    // ─── MAC AGENT URL RESOLUTION (LOCAL, NATIVE OR VERCEL) ──────
+    const IS_LOCAL_SERVER = (['127.0.0.1', 'localhost'].includes(location.hostname) || location.port === '3000') && location.protocol !== 'file:';
+
+    function getAgentBase() {
+      if (IS_LOCAL_SERVER) return '';
+      const stored = localStorage.getItem('syncboard_agent');
+      if (stored) return stored.replace(/\/$/, '');
+
+      if (window.SyncBoardNative && typeof window.SyncBoardNative.getMacIp === 'function') {
+        const nativeIp = window.SyncBoardNative.getMacIp();
+        if (nativeIp && nativeIp.trim()) return ('http://' + nativeIp.trim() + ':3000').replace(/\/$/, '');
+      }
+
+      return 'http://10.79.169.212:3000';
+    }
+
+    function agentUrl(p) {
+      return getAgentBase() + p;
+    }
+
+    function getAgentWsUrl() {
+      if (IS_LOCAL_SERVER) {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        return `${proto}//${location.host}`;
+      }
+      const base = getAgentBase();
+      return base.replace(/^https:\/\//, 'wss://').replace(/^http:\/\//, 'ws://');
+    }
+
+    function saveAgentUrl(customVal) {
+      const inp = document.getElementById('agent-url-input');
+      let val = customVal || (inp ? inp.value.trim() : '') || 'http://10.79.169.212:3000';
+      if (!val.startsWith('http://') && !val.startsWith('https://')) {
+        val = 'http://' + val;
+      }
+      localStorage.setItem('syncboard_agent', val);
+
+      try {
+        const cleanIp = val.replace(/^https?:\/\//, '').split(':')[0];
+        if (window.SyncBoardNative && typeof window.SyncBoardNative.setMacIp === 'function') {
+          window.SyncBoardNative.setMacIp(cleanIp);
+        }
+      } catch (e) {}
+
+      hapticFeedback(25);
+      showToast('🔄 Connecting to ' + val);
+      if (ws) { try { ws.close(); } catch (e) {} }
+      initWebSocket();
+    }
+
+    function triggerAutoScan() {
+      hapticFeedback(30);
+      showToast('🔍 Scanning local network for Mac...');
+      if (window.SyncBoardNative && typeof window.SyncBoardNative.scanSubnet === 'function') {
+        window.SyncBoardNative.scanSubnet();
+      } else {
+        testAgentPing();
+      }
+    }
+
+    async function testAgentPing() {
+      hapticFeedback(20);
+      const testUrl = agentUrl('/api/state');
+      showToast('⚡ Testing ping to ' + testUrl + '...');
+      const start = Date.now();
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 2000);
+        const resp = await fetch(testUrl, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (resp.ok) {
+          const ms = Date.now() - start;
+          showToast(`✅ Connected! Ping: ${ms} ms`);
+        } else {
+          showToast(`⚠️ Server replied HTTP ${resp.status}`);
+        }
+      } catch (e) {
+        showToast('❌ Host unreachable. Check Wi-Fi or USB tether.');
+      }
+    }
+
+    function showTab(tab, btn) {
+      document.querySelectorAll('.pair-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('tab-wifi').style.display = tab === 'wifi' ? 'block' : 'none';
+      document.getElementById('tab-android').style.display = tab === 'android' ? 'block' : 'none';
+      document.getElementById('tab-iphone').style.display = tab === 'iphone' ? 'block' : 'none';
+      document.getElementById('tab-vercel').style.display = tab === 'vercel' ? 'block' : 'none';
+      if (tab === 'vercel') {
+        const inp = document.getElementById('agent-url-input');
+        if (inp) inp.value = getAgentBase() || 'http://127.0.0.1:3000';
+      }
+    }
+
+    // ─── PROCESS MONITOR RENDERING ──────────────────────────────
+    let cachedStats = null;
+    function setProcSort(mode) {
+      procSortMode = mode;
+      document.getElementById('btn-proc-cpu').classList.toggle('active', mode === 'cpu');
+      document.getElementById('btn-proc-ram').classList.toggle('active', mode === 'ram');
+      if (cachedStats) renderProcesses(cachedStats);
+    }
+
+    function renderProcesses(s) {
+      const grid = document.getElementById('proc-grid');
+      const list = procSortMode === 'cpu' ? (s.top_cpu || []) : (s.top_ram || []);
+      if (!list.length) return;
+
+      grid.innerHTML = '';
+      list.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'proc-card-row';
+        const initial = p.name.charAt(0).toUpperCase();
+        const valStr = procSortMode === 'cpu' ? `${p.cpu}%` : `${p.memMb} MB`;
+        const pctWidth = procSortMode === 'cpu' ? Math.min(100, p.cpu * 2) : Math.min(100, (p.memMb / 1024) * 20);
+
+        row.innerHTML = `
+          <div class="proc-icon-box">${initial}</div>
+          <div class="proc-info-box">
+            <div class="proc-name-row">
+              <span class="proc-name">${p.name}</span>
+              <span class="proc-val-label">${valStr}</span>
+            </div>
+            <div class="proc-bar-bg">
+              <div class="proc-bar-fill" style="width:${pctWidth}%"></div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(row);
+      });
+    }
+
+    // ─── WAVEFORM CHART PAINTER ─────────────────────────────────
+    function drawWaveform(canvasId, data, strokeColor, fillColor) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.parentElement.clientWidth;
+      const h = canvas.height = canvas.parentElement.clientHeight;
+
+      ctx.clearRect(0, 0, w, h);
+      if (data.length < 2) return;
+
+      const maxVal = Math.max(...data, 10);
+      const stepX = w / (data.length - 1);
+
+      ctx.beginPath();
+      data.forEach((val, i) => {
+        const x = i * stepX;
+        const y = h - (val / maxVal) * (h - 8) - 4;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Soft fill gradient
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, fillColor);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    function renderCharts() {
+      drawWaveform('cpu-chart', cpuHistory, '#2dd4bf', 'rgba(45, 212, 191, 0.25)');
+      drawWaveform('gpu-chart', gpuHistory, '#4ade80', 'rgba(74, 222, 128, 0.25)');
+      drawWaveform('net-chart', netInHistory, '#fbbf24', 'rgba(251, 191, 36, 0.25)');
+    }
+
+    // Screen Wake Lock API
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (err) {}
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (wakeLock !== null && document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+    requestWakeLock();
+
+    // ─── WEBSOCKET SYNC ─────────────────────────────────────────
+
+    function initWebSocket() {
+      try {
+        ws = new WebSocket(getAgentWsUrl());
+      } catch (e) {
+        setTimeout(initWebSocket, 3000);
+        return;
+      }
+
+      ws.onmessage = (event) => {
+        try {
+          const { type, payload } = JSON.parse(event.data);
+          
+          // Hardware Stats
+          if (type === 'init' || type === 'stats') {
+            const s = type === 'init' ? payload.stats : payload;
+            if (s) {
+              cachedStats = s;
+
+              // Standby bottom cards
+              document.getElementById('mini-cpu-val').textContent = s.cpu_pct + '%';
+              document.getElementById('mini-ram-val').textContent = s.ram_used_gb + ' GB';
+              document.getElementById('mini-ram-pct').textContent = Math.round(s.ram_pct) + '%';
+              document.getElementById('mini-net-val').textContent = (s.net_in_kb || 55) + ' KB/s';
+              document.getElementById('mini-net-sub').textContent = `↓ ${s.net_in_kb || 55} KB/s · ${s.ping_ms || 23} ms`;
+
+              // Performance Page
+              document.getElementById('perf-cpu-val').textContent = s.cpu_pct + '%';
+              document.getElementById('perf-uptime').textContent = s.uptime_str || 'Up 2 h 40 min';
+              document.getElementById('mem-ram-label').textContent = `${s.ram_used_gb} / ${s.ram_total_gb} GB`;
+              document.getElementById('mem-ram-bar').style.width = s.ram_pct + '%';
+              document.getElementById('mem-disk-label').textContent = Math.round(s.disk_pct) + '%';
+              document.getElementById('mem-disk-bar').style.width = s.disk_pct + '%';
+              document.getElementById('perf-net-speed').textContent = `↓ ${s.net_in_kb || 55} KB/s`;
+              document.getElementById('perf-net-out').textContent = `↑ ${s.net_out_kb || 12} KB/s`;
+
+              // Processes Page
+              document.getElementById('proc-total-cpu').textContent = s.cpu_pct + '%';
+              document.getElementById('proc-total-count').textContent = s.total_procs || 480;
+              renderProcesses(s);
+
+              // Update Chart history queues
+              cpuHistory.push(s.cpu_pct);
+              if (cpuHistory.length > 14) cpuHistory.shift();
+              gpuHistory.push(s.gpu_pct || 0);
+              if (gpuHistory.length > 14) gpuHistory.shift();
+              netInHistory.push(s.net_in_kb || 55);
+              if (netInHistory.length > 14) netInHistory.shift();
+              renderCharts();
+
+              // Battery & Host
+              if (s.batt_pct !== null) {
+                const battStr = `🔋 ${s.batt_pct}%`;
+                document.getElementById('standby-batt-pill').textContent = battStr;
+                const clockBatt = document.getElementById('clock-page-batt');
+                if (clockBatt) clockBatt.textContent = battStr;
+              }
+              if (s.net_ip) {
+                localIp = s.net_ip;
+                document.getElementById('wifi-url-text').textContent = `http://${s.net_ip}:3000`;
+                document.getElementById('iphone-url-text').textContent = `http://${s.net_ip}:3000`;
+              }
+            }
+          }
+
+          // Weather
+          if (type === 'init' || type === 'weather') {
+            const w = type === 'init' ? payload.weather : payload;
+            if (w) {
+              const str = `${w.temp}° ${w.condition} · ${w.city}`;
+              document.getElementById('weather-text').textContent = str;
+              const clkWeather = document.getElementById('clock-page-weather-text');
+              if (clkWeather) clkWeather.textContent = str;
+            }
+          }
+
+          // Spotify / Media Status
+          if (type === 'init' || type === 'media') {
+            const m = type === 'init' ? payload.media : payload;
+            if (m) {
+              currentMediaSource = m.source || 'Spotify';
+              const title = m.title || 'Nothing playing';
+              const artist = m.artist || (title === 'Nothing playing' ? 'Press ▶ to resume' : '');
+              const albumStr = `${artist}${m.album ? ' — ' + m.album : ''}`;
+
+              const trackChanged = title !== currentTrackName || artist !== currentArtistName;
+              currentTrackName = title;
+              currentArtistName = artist;
+
+              // Top Island
+              document.getElementById('island-song').textContent = title;
+              document.getElementById('island-source').textContent = currentMediaSource;
+
+              // Standby Music Card
+              document.getElementById('card-album-tag').textContent = m.album || 'MEDIA';
+              document.getElementById('track-name').textContent = title;
+              document.getElementById('track-artist').textContent = albumStr;
+              document.getElementById('track-tag').textContent = currentMediaSource.toUpperCase() + ' • TAP FOR PLAYER';
+              document.getElementById('provider-name').textContent = currentMediaSource;
+
+              // Synced Lyrics Page (Page 2)
+              document.getElementById('lyrics-song-title').textContent = title;
+              document.getElementById('lyrics-song-artist').textContent = albumStr;
+              document.getElementById('lyrics-provider-name').textContent = currentMediaSource;
+
+              // Artwork Sync
+              const artSrc = m.artUrl || DEFAULT_ART;
+              document.getElementById('music-cover-img').src = artSrc;
+              document.getElementById('island-cover-img').src = artSrc;
+              document.getElementById('lyrics-art-img').src = artSrc;
+
+              // Sync playback state, position, duration
+              trackDuration = m.duration || 0;
+              trackPosition = m.position || 0;
+              setPlayState(Boolean(m.playing));
+
+              const pct = trackDuration > 0 ? (trackPosition / trackDuration) * 100 : 0;
+              ['scrubber-fill', 'player-scrubber-fill', 'lyrics-scrubber-fill'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.width = Math.min(100, Math.max(0, pct)) + '%';
+              });
+              updateTimeDisplay(trackPosition, trackDuration);
+
+              if (trackChanged) {
+                parsedLyrics = [];
+                currentActiveLyricIndex = -1;
+                ensureLyricsLoaded(artist, title);
+              } else {
+                syncLyricsHighlight(trackPosition);
+              }
+            }
+          }
+        } catch (e) {}
+      };
+
+      ws.onopen = () => {
+        const hostEl = document.getElementById('standby-host');
+        if (hostEl) hostEl.textContent = 'Mac Connected';
+        const dot = document.querySelector('.hero-meta-row span');
+        if (dot) dot.style.color = '#22c55e';
+        showToast('🟢 Connected to Mac Companion');
+      };
+
+      ws.onclose = () => {
+        const hostEl = document.getElementById('standby-host');
+        if (hostEl) hostEl.textContent = 'SyncBoard (Offline)';
+        const dot = document.querySelector('.hero-meta-row span');
+        if (dot) dot.style.color = '#f59e0b';
+        setTimeout(initWebSocket, 2500);
+      };
+    }
+
+    initWebSocket();
+    ensureLyricsLoaded('', 'Nothing playing');
+    window.addEventListener('resize', renderCharts);
+  </script>
+</body>
+</html>

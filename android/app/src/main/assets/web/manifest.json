@@ -1,0 +1,10 @@
+{
+  "name": "SyncBoard",
+  "short_name": "SyncBoard",
+  "description": "SyncBoard Desk Dashboard, Spotify Lyrics & Macro Deck",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f5f2ea",
+  "theme_color": "#f5f2ea"
+}
