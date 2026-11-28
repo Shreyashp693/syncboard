@@ -1846,9 +1846,14 @@
             <button class="pair-tab" onclick="showTab('vercel', this)">💻 Vercel / PC</button>
           </div>
           <div class="pair-details" id="tab-wifi">
-            1. Connect phone to the same Wi-Fi.<br>
-            2. Scan the QR code or open: <span class="pair-code" id="wifi-url-text">http://10.79.169.212:3000</span><br>
-            3. Tap <b>"Add to Home Screen"</b> in browser to run full-screen edge-to-edge!
+            1. Connect phone to the same Wi-Fi network.<br>
+            2. Host Mac Address: <span class="pair-code" id="wifi-url-text">http://10.79.169.212:3000</span><br>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <button onclick="saveAgentUrl('http://10.79.169.212:3000')" style="padding:7px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">📶 Wi-Fi (10.79.169.212)</button>
+              <button onclick="saveAgentUrl('http://localhost:3000')" style="padding:7px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">🔌 USB (localhost)</button>
+              <button onclick="triggerAutoScan()" style="padding:7px 12px; border-radius:10px; border:none; background:var(--accent-teal); color:#000; font-size:12px; font-weight:700; cursor:pointer;">🔍 Auto-Scan Subnet</button>
+              <button onclick="testAgentPing()" style="padding:7px 12px; border-radius:10px; border:none; background:#38bdf8; color:#000; font-size:12px; font-weight:700; cursor:pointer;">⚡ Test Ping</button>
+            </div>
           </div>
           <div class="pair-details" id="tab-android" style="display:none;">
             1. Plug in Android phone with USB debugging enabled.<br>
@@ -2263,15 +2268,75 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    // ─── MAC AGENT URL RESOLUTION (LOCAL OR VERCEL) ─────────────
-    const IS_LOCAL_SERVER = ['127.0.0.1', 'localhost'].includes(location.hostname) || location.port === '3000';
+    // ─── NATIVE ANDROID BRIDGE & HAPTICS ────────────────────────
+    function hapticFeedback(ms = 18) {
+      try {
+        if (window.SyncBoardNative && typeof window.SyncBoardNative.vibrate === 'function') {
+          window.SyncBoardNative.vibrate(ms);
+        } else if (navigator.vibrate) {
+          navigator.vibrate(ms);
+        }
+      } catch (e) {}
+    }
+
+    window.onNativeReady = function(savedIp) {
+      if (savedIp && !localStorage.getItem('syncboard_agent')) {
+        localStorage.setItem('syncboard_agent', 'http://' + savedIp + ':3000');
+      }
+      initWebSocket();
+      updateNativeBattery();
+    };
+
+    window.onMacDiscovered = function(ip) {
+      const url = 'http://' + ip + ':3000';
+      localStorage.setItem('syncboard_agent', url);
+      showToast('✨ Connected to Mac: ' + ip);
+      const inp = document.getElementById('agent-url-input');
+      if (inp) inp.value = url;
+      const wifiText = document.getElementById('wifi-url-text');
+      if (wifiText) wifiText.textContent = url;
+      if (ws) { try { ws.close(); } catch(e) {} }
+      initWebSocket();
+      switchPage(0);
+    };
+
+    window.onMacScanFailed = function() {
+      showToast('⚠️ No Mac found. Please ensure server is running or check Wi-Fi.');
+    };
+
+    function updateNativeBattery() {
+      try {
+        if (window.SyncBoardNative && typeof window.SyncBoardNative.getBatteryLevel === 'function') {
+          const lvl = window.SyncBoardNative.getBatteryLevel();
+          const isChg = window.SyncBoardNative.isCharging();
+          const battPill = document.getElementById('standby-batt-pill');
+          if (battPill && lvl > 0) {
+            battPill.textContent = (isChg ? '⚡ ' : '🔋 ') + lvl + '%';
+          }
+        }
+      } catch(e) {}
+    }
+
+    // ─── MAC AGENT URL RESOLUTION (LOCAL, NATIVE OR VERCEL) ──────
+    const IS_LOCAL_SERVER = (['127.0.0.1', 'localhost'].includes(location.hostname) || location.port === '3000') && location.protocol !== 'file:';
+
     function getAgentBase() {
       if (IS_LOCAL_SERVER) return '';
-      return (localStorage.getItem('syncboard_agent') || 'http://127.0.0.1:3000').replace(/\/$/, '');
+      const stored = localStorage.getItem('syncboard_agent');
+      if (stored) return stored.replace(/\/$/, '');
+
+      if (window.SyncBoardNative && typeof window.SyncBoardNative.getMacIp === 'function') {
+        const nativeIp = window.SyncBoardNative.getMacIp();
+        if (nativeIp && nativeIp.trim()) return ('http://' + nativeIp.trim() + ':3000').replace(/\/$/, '');
+      }
+
+      return 'http://10.79.169.212:3000';
     }
+
     function agentUrl(p) {
       return getAgentBase() + p;
     }
+
     function getAgentWsUrl() {
       if (IS_LOCAL_SERVER) {
         const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -2280,13 +2345,57 @@
       const base = getAgentBase();
       return base.replace(/^https:\/\//, 'wss://').replace(/^http:\/\//, 'ws://');
     }
-    function saveAgentUrl() {
+
+    function saveAgentUrl(customVal) {
       const inp = document.getElementById('agent-url-input');
-      const val = (inp ? inp.value.trim() : '') || 'http://127.0.0.1:3000';
+      let val = customVal || (inp ? inp.value.trim() : '') || 'http://10.79.169.212:3000';
+      if (!val.startsWith('http://') && !val.startsWith('https://')) {
+        val = 'http://' + val;
+      }
       localStorage.setItem('syncboard_agent', val);
+
+      try {
+        const cleanIp = val.replace(/^https?:\/\//, '').split(':')[0];
+        if (window.SyncBoardNative && typeof window.SyncBoardNative.setMacIp === 'function') {
+          window.SyncBoardNative.setMacIp(cleanIp);
+        }
+      } catch (e) {}
+
+      hapticFeedback(25);
       showToast('🔄 Connecting to ' + val);
       if (ws) { try { ws.close(); } catch (e) {} }
       initWebSocket();
+    }
+
+    function triggerAutoScan() {
+      hapticFeedback(30);
+      showToast('🔍 Scanning local network for Mac...');
+      if (window.SyncBoardNative && typeof window.SyncBoardNative.scanSubnet === 'function') {
+        window.SyncBoardNative.scanSubnet();
+      } else {
+        testAgentPing();
+      }
+    }
+
+    async function testAgentPing() {
+      hapticFeedback(20);
+      const testUrl = agentUrl('/api/state');
+      showToast('⚡ Testing ping to ' + testUrl + '...');
+      const start = Date.now();
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 2000);
+        const resp = await fetch(testUrl, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (resp.ok) {
+          const ms = Date.now() - start;
+          showToast(`✅ Connected! Ping: ${ms} ms`);
+        } else {
+          showToast(`⚠️ Server replied HTTP ${resp.status}`);
+        }
+      } catch (e) {
+        showToast('❌ Host unreachable. Check Wi-Fi or USB tether.');
+      }
     }
 
     function showTab(tab, btn) {
@@ -2537,7 +2646,19 @@
         } catch (e) {}
       };
 
+      ws.onopen = () => {
+        const hostEl = document.getElementById('standby-host');
+        if (hostEl) hostEl.textContent = 'Mac Connected';
+        const dot = document.querySelector('.hero-meta-row span');
+        if (dot) dot.style.color = '#22c55e';
+        showToast('🟢 Connected to Mac Companion');
+      };
+
       ws.onclose = () => {
+        const hostEl = document.getElementById('standby-host');
+        if (hostEl) hostEl.textContent = 'SyncBoard (Offline)';
+        const dot = document.querySelector('.hero-meta-row span');
+        if (dot) dot.style.color = '#f59e0b';
         setTimeout(initWebSocket, 2500);
       };
     }
