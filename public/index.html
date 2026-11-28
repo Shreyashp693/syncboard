@@ -2125,19 +2125,27 @@
 
     // Touch Swipe Navigation for mobile & kiosk
     let touchStartX = 0;
+    let touchStartY = 0;
     let touchEndX = 0;
+    let touchEndY = 0;
+    let touchTarget = null;
     document.addEventListener('touchstart', e => {
       touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+      touchTarget = e.target;
     }, false);
     document.addEventListener('touchend', e => {
       touchEndX = e.changedTouches[0].screenX;
+      touchEndY = e.changedTouches[0].screenY;
       handleSwipe();
     }, false);
     function handleSwipe() {
-      const diff = touchEndX - touchStartX;
-      if (Math.abs(diff) > 50) {
-        if (diff < 0 && currentPage < TOTAL_PAGES - 1) switchPage(currentPage + 1);
-        else if (diff > 0 && currentPage > 0) switchPage(currentPage - 1);
+      if (touchTarget && touchTarget.closest && touchTarget.closest('#lyrics-scroll-box, .vol-slider-custom, .scrubber-track, input, textarea')) return;
+      const diffX = touchEndX - touchStartX;
+      const diffY = touchEndY - touchStartY;
+      if (Math.abs(diffX) > 60 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
+        if (diffX < 0 && currentPage < TOTAL_PAGES - 1) switchPage(currentPage + 1);
+        else if (diffX > 0 && currentPage > 0) switchPage(currentPage - 1);
       }
     }
 

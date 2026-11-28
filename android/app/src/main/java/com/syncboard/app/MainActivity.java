@@ -57,10 +57,11 @@ public class MainActivity extends AppCompatActivity {
 
         prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
-        AspectRatioLayout rootContainer = new AspectRatioLayout(this);
-        rootContainer.setBackgroundColor(Color.parseColor("#F5F2EA"));
+        FrameLayout rootContainer = new FrameLayout(this);
+        rootContainer.setBackgroundColor(Color.parseColor("#0a0a0c"));
 
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#0a0a0c"));
         rootContainer.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
@@ -96,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Throwable ignored) {}
             }
 
-            webView.setBackgroundColor(Color.parseColor("#F5F2EA"));
+            webView.setBackgroundColor(Color.parseColor("#0a0a0c"));
             webView.addJavascriptInterface(new SyncBoardBridge(this), "SyncBoardNative");
             webView.setWebChromeClient(new WebChromeClient());
             webView.setWebViewClient(new WebViewClient() {
