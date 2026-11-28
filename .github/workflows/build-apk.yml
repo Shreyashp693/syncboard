@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p build-artifacts
           cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard-v2.0.0.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk build-artifacts/SyncBoard-v2.0.1.apk
           ls -la build-artifacts/
 
       - name: Upload APK Artifact
@@ -43,22 +43,26 @@ jobs:
           name: SyncBoard-apk
           path: build-artifacts/SyncBoard.apk
 
-      - name: Create GitHub Release v2.0.0
+      - name: Create or Update GitHub Release v2.0.1
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         with:
-          tag_name: v2.0.0
-          name: "SyncBoard Desk Companion v2.0.0"
+          tag_name: v2.0.1
+          name: "SyncBoard Desk Companion v2.0.1 (Crash-Proof Release)"
           body: |
-            ### 📱 SyncBoard Desk Companion v2.0.0 (Official Release)
+            ### 📱 SyncBoard Desk Companion v2.0.1 (Crash-Proof Release)
 
-            **Features & Capabilities:**
-            - **Embedded Local Web UI**: Launches instantly offline — zero blank screen / connection refused errors.
-            - **Fixed 16:9 Landscape Aspect Ratio**: Centers and letterboxes perfectly on any phone or tablet screen.
-            - **24/7 Desk Dock Mode**: Prevents screen sleep, immersive sticky fullscreen hiding status and navigation bars.
-            - **Full Mac Controls & Sync**: Live Spotify playback controls, synced lyrics, hardware CPU/GPU/RAM stats, process monitor, and macro deck.
-            - **Native Bridge & Haptics**: Tactile vibration feedback on button touches, device battery monitoring, and subnet auto-discovery.
-            - **Instant Connectivity Hub**: Auto-scans Wi-Fi subnet for Mac agent, or connects over zero-latency USB tether.
+            **Fixes in this update:**
+            - **Fixed "App has a bug" crash on launch**:
+              - Corrected `@color/syncboard_bg` window background resource inflation.
+              - Replaced `registerReceiver` battery call with safe `BatteryManager.getIntProperty`.
+              - Replaced `WifiManager` location permission requirement with permission-free `NetworkInterface`.
+              - Removed unused external Material view inflaters to eliminate theme collision.
+              - Implemented crash-proof `AspectRatioLayout` with safe `onMeasure` letterboxing.
+            - **Embedded Local Web UI**: Launches instantly offline — zero blank screen.
+            - **Fixed 16:9 Landscape Aspect Ratio**: Perfectly centered and letterboxed.
+            - **24/7 Desk Dock Mode**: Prevents screen sleep, immersive sticky fullscreen.
+            - **Full Mac Controls & Sync**: Live Spotify playback controls, synced lyrics, hardware CPU/GPU/RAM stats, process monitor, macro deck.
           files: |
             build-artifacts/SyncBoard.apk
-            build-artifacts/SyncBoard-v2.0.0.apk
+            build-artifacts/SyncBoard-v2.0.1.apk
