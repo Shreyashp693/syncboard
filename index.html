@@ -1840,9 +1840,10 @@
         <div class="pair-info">
           <h2>📱 Connect Phone to Mac</h2>
           <div class="pair-tabs">
-            <button class="pair-tab active" onclick="showTab('wifi')">📶 WiFi</button>
-            <button class="pair-tab" onclick="showTab('android')">🤖 Android USB</button>
-            <button class="pair-tab" onclick="showTab('iphone')">🍎 iPhone</button>
+            <button class="pair-tab active" onclick="showTab('wifi', this)">📶 WiFi</button>
+            <button class="pair-tab" onclick="showTab('android', this)">🤖 Android</button>
+            <button class="pair-tab" onclick="showTab('iphone', this)">🍎 iPhone</button>
+            <button class="pair-tab" onclick="showTab('vercel', this)">💻 Vercel / PC</button>
           </div>
           <div class="pair-details" id="tab-wifi">
             1. Connect phone to the same Wi-Fi.<br>
@@ -1857,7 +1858,14 @@
           <div class="pair-details" id="tab-iphone" style="display:none;">
             1. Open Safari on iPhone and visit: <span class="pair-code" id="iphone-url-text">http://10.79.169.212:3000</span><br>
             2. Tap <b>Share Icon</b> → <b>"Add to Home Screen"</b>.<br>
-            3. Launches horizontally edge-to-edge with no address bars, perfect on a desk stand!
+            3. Launches horizontally edge-to-edge with no address bars!
+          </div>
+          <div class="pair-details" id="tab-vercel" style="display:none;">
+            Running on Vercel? Point it to your Mac Agent (<span class="pair-code">http://127.0.0.1:3000</span> on same Mac, or an <span class="pair-code">https://</span> tunnel URL for another PC):<br>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <input id="agent-url-input" type="text" placeholder="http://127.0.0.1:3000" style="flex:1; padding:7px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#0b0d12; color:#fff; font-size:13px;">
+              <button onclick="saveAgentUrl()" style="padding:7px 14px; border-radius:10px; border:none; background:var(--accent-teal); color:#000; font-weight:700; cursor:pointer;">Connect</button>
+            </div>
           </div>
         </div>
       </div>
@@ -2002,7 +2010,7 @@
       setPlayState(nextState);
       showToast(nextState ? (currentTrackName ? `▶️ Playing ${currentTrackName}` : '▶️ Opening Spotify...') : '⏸️ Paused');
       try {
-        await fetch('/api/media/playpause', { method: 'POST' });
+        await fetch(agentUrl('/api/media/playpause'), { method: 'POST' });
       } catch (e) {}
     }
 
@@ -2034,14 +2042,14 @@
     async function skipNext() {
       showToast('⏭ Next track on Spotify');
       try {
-        await fetch('/api/media/next', { method: 'POST' });
+        await fetch(agentUrl('/api/media/next'), { method: 'POST' });
       } catch (e) {}
     }
 
     async function skipPrev() {
       showToast('⏮ Previous track on Spotify');
       try {
-        await fetch('/api/media/prev', { method: 'POST' });
+        await fetch(agentUrl('/api/media/prev'), { method: 'POST' });
       } catch (e) {}
     }
 
@@ -2066,7 +2074,7 @@
 
       updateTimeDisplay(targetSec, trackDuration);
 
-      fetch('/api/media/seek', {
+      fetch(agentUrl('/api/media/seek'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ position: targetSec })
@@ -2083,12 +2091,12 @@
         if (el) el.value = level;
       });
 
-      fetch('/api/media/volume', {
+      fetch(agentUrl('/api/media/volume'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ level })
       }).catch(() => {});
-      fetch('/api/volume', {
+      fetch(agentUrl('/api/volume'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ level })
@@ -2211,7 +2219,7 @@
     async function launchApp(appId, appName) {
       showToast(`🚀 Opening ${appName}...`);
       try {
-        const res = await fetch('/api/launch', {
+        const res = await fetch(agentUrl('/api/launch'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ app: appId })
@@ -2229,12 +2237,12 @@
     async function executeAction(action) {
       if (action === 'lock') {
         showToast('🔒 Display sleeping / Locked');
-        fetch('/api/lock', { method: 'POST' });
+        fetch(agentUrl('/api/lock'), { method: 'POST' });
       } else if (action === 'snip') {
         showToast('✂️ Crosshair activated — select area on Mac');
-        fetch('/api/snip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'interactive' }) });
+        fetch(agentUrl('/api/snip'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'interactive' }) });
       } else if (action === 'mute') {
-        const res = await fetch('/api/mute/toggle', { method: 'POST' }).then(r => r.json());
+        const res = await fetch(agentUrl('/api/mute/toggle'), { method: 'POST' }).then(r => r.json());
         const isMuted = res.muted;
         document.getElementById('mute-pill-icon').textContent = isMuted ? '🔇' : '🔊';
         document.getElementById('mute-pill-badge').textContent = isMuted ? 'Muted' : 'Sound on';
@@ -2242,7 +2250,7 @@
         showToast(isMuted ? '🔇 Mac Muted' : '🔊 Mac Unmuted');
       } else if (action === 'desktop') {
         showToast('🖥️ Toggling Mission Control / Desktop');
-        fetch('/api/desktop', { method: 'POST' });
+        fetch(agentUrl('/api/desktop'), { method: 'POST' });
       }
     }
 
@@ -2255,12 +2263,43 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    function showTab(tab) {
+    // ─── MAC AGENT URL RESOLUTION (LOCAL OR VERCEL) ─────────────
+    const IS_LOCAL_SERVER = ['127.0.0.1', 'localhost'].includes(location.hostname) || location.port === '3000';
+    function getAgentBase() {
+      if (IS_LOCAL_SERVER) return '';
+      return (localStorage.getItem('syncboard_agent') || 'http://127.0.0.1:3000').replace(/\/$/, '');
+    }
+    function agentUrl(p) {
+      return getAgentBase() + p;
+    }
+    function getAgentWsUrl() {
+      if (IS_LOCAL_SERVER) {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        return `${proto}//${location.host}`;
+      }
+      const base = getAgentBase();
+      return base.replace(/^https:\/\//, 'wss://').replace(/^http:\/\//, 'ws://');
+    }
+    function saveAgentUrl() {
+      const inp = document.getElementById('agent-url-input');
+      const val = (inp ? inp.value.trim() : '') || 'http://127.0.0.1:3000';
+      localStorage.setItem('syncboard_agent', val);
+      showToast('🔄 Connecting to ' + val);
+      if (ws) { try { ws.close(); } catch (e) {} }
+      initWebSocket();
+    }
+
+    function showTab(tab, btn) {
       document.querySelectorAll('.pair-tab').forEach(t => t.classList.remove('active'));
-      event.target.classList.add('active');
+      if (btn) btn.classList.add('active');
       document.getElementById('tab-wifi').style.display = tab === 'wifi' ? 'block' : 'none';
       document.getElementById('tab-android').style.display = tab === 'android' ? 'block' : 'none';
       document.getElementById('tab-iphone').style.display = tab === 'iphone' ? 'block' : 'none';
+      document.getElementById('tab-vercel').style.display = tab === 'vercel' ? 'block' : 'none';
+      if (tab === 'vercel') {
+        const inp = document.getElementById('agent-url-input');
+        if (inp) inp.value = getAgentBase() || 'http://127.0.0.1:3000';
+      }
     }
 
     // ─── PROCESS MONITOR RENDERING ──────────────────────────────
@@ -2365,8 +2404,12 @@
     // ─── WEBSOCKET SYNC ─────────────────────────────────────────
 
     function initWebSocket() {
-      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-      ws = new WebSocket(`${proto}//${location.host}`);
+      try {
+        ws = new WebSocket(getAgentWsUrl());
+      } catch (e) {
+        setTimeout(initWebSocket, 3000);
+        return;
+      }
 
       ws.onmessage = (event) => {
         try {
