@@ -150,13 +150,16 @@ app.get('/api/lyrics', async (req, res) => {
 /** POST /api/media/:action — playpause | next | prev | seek | volume */
 app.post('/api/media/:action', async (req, res) => {
   const result = await media.control(req.params.action, req.body || {});
+  broadcast('media', media.getMedia());
   res.json(result);
 });
 
 /** POST /api/volume  body: { level: 0–100 } */
 app.post('/api/volume', async (req, res) => {
-  const { level } = req.body;
-  res.json(await controls.setVolume(level ?? 50));
+  const level = req.body.level !== undefined ? req.body.level : req.body.volume;
+  const result = await media.control('volume', { level: level ?? 75 });
+  broadcast('media', media.getMedia());
+  res.json(result);
 });
 
 /** POST /api/mute/toggle */
